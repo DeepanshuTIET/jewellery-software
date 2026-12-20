@@ -6,6 +6,7 @@ use App\Domains\Shared\Authorization\Permissions;
 use App\Models\ActivityLog;
 use App\Models\Attendance;
 use App\Models\Branch;
+use App\Models\LeaveRequest;
 use App\Models\RolePermission;
 use App\Models\SalaryPayment;
 use App\Models\Setting;
@@ -171,6 +172,25 @@ class StaffManagementTest extends TestCase
 
         $this->assertModelExists($employee);
         $this->assertSame(1, SalaryPayment::where('user_id', $employee->id)->count());
+    }
+
+    public function test_refuses_to_delete_staff_whose_attendance_or_leave_history_would_be_erased(): void
+    {
+        $employee = $this->freshEmployee();
+        Attendance::create(['user_id' => $employee->id, 'branch_id' => $employee->branch_id, 'date' => today(), 'status' => 'present']);
+        LeaveRequest::create([
+            'user_id' => $employee->id,
+            'branch_id' => $employee->branch_id,
+            'start_date' => today()->addDay(),
+            'end_date' => today()->addDays(2),
+            'reason' => 'Family function',
+        ]);
+
+        $this->delete(route('admin.staff.destroy', $employee))
+            ->assertSessionHasErrors(['delete' => "Can't delete {$employee->name}: they still have 1 attendance record(s) and 1 leave request(s)."]);
+
+        $this->assertModelExists($employee);
+        $this->assertSame(1, Attendance::where('user_id', $employee->id)->count());
     }
 
     public function test_staff_delete_button_is_hidden_from_roles_that_cannot_manage_staff(): void

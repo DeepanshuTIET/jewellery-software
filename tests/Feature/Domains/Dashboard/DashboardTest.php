@@ -4,6 +4,7 @@ namespace Tests\Feature\Domains\Dashboard;
 
 use App\Models\Branch;
 use App\Models\InventoryItem;
+use App\Models\Invoice;
 use App\Models\MetalRate;
 use App\Models\Product;
 use App\Models\User;
@@ -102,6 +103,62 @@ class DashboardTest extends TestCase
             InventoryItem::where('status', 'available')->where('branch_id', $bandra->id)->count(),
             $response->viewData('availablePieces'),
         );
+    }
+
+    public function test_sales_figures_leave_out_estimates_and_cancelled_invoices(): void
+    {
+        $before = $this->salesFigures();
+
+        $this->uncountedInvoice('EST-DASH-1', ['invoice_type' => 'estimate', 'status' => 'estimate']);
+        $this->uncountedInvoice('EST-DASH-2', ['invoice_type' => 'estimate', 'status' => 'paid']);
+        $this->uncountedInvoice('CAN-DASH-1', ['status' => 'cancelled']);
+
+        $this->assertEquals($before, $this->salesFigures());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function salesFigures(): array
+    {
+        $response = $this->get(route('dashboard'))->assertOk();
+
+        return [
+            'todaySales' => (float) $response->viewData('todaySales'),
+            'totalSales' => (float) $response->viewData('totalSales'),
+            'outstandingCustomer' => (float) $response->viewData('outstandingCustomer'),
+            'todayProfitEstimate' => (float) $response->viewData('todayProfitEstimate'),
+            'diamondSales' => (float) $response->viewData('diamondSales'),
+            'metalSales' => $response->viewData('metalSales')->map(fn ($row): float => (float) $row->total)->all(),
+            'branchSales' => $response->viewData('branchSales')->mapWithKeys(fn ($branch): array => [$branch->id => (float) $branch->total_sales])->all(),
+            'staffSales' => $response->viewData('staffSales')->mapWithKeys(fn ($user): array => [$user->id => (float) $user->total_sales])->all(),
+            'recentInvoices' => $response->viewData('recentInvoices')->pluck('id')->all(),
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $attributes
+     */
+    private function uncountedInvoice(string $invoiceNo, array $attributes): void
+    {
+        $invoice = Invoice::create([
+            'invoice_no' => $invoiceNo,
+            'branch_id' => Branch::where('is_head_office', true)->firstOrFail()->id,
+            'salesperson_id' => auth()->id(),
+            'making_total' => 40000,
+            'grand_total' => 500000,
+            'balance_due' => 500000,
+            'billed_at' => now()->addMinute(),
+            ...$attributes,
+        ]);
+        $invoice->items()->create([
+            'product_name' => 'Diamond Necklace',
+            'metal_type' => 'Gold',
+            'purity' => '22K',
+            'net_weight' => 40,
+            'diamond_charge' => 100000,
+            'line_total' => 500000,
+        ]);
     }
 
     private function rate(string $metal, string $purity, float $perGram, mixed $effectiveAt, string $status = 'approved'): MetalRate

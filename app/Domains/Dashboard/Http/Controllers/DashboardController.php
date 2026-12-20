@@ -2,6 +2,7 @@
 
 namespace App\Domains\Dashboard\Http\Controllers;
 
+use App\Domains\Admin\Support\CountedSales;
 use App\Domains\Dashboard\Support\StockValuation;
 use App\Http\Controllers\Controller;
 use App\Models\ApprovalRequest;
@@ -27,20 +28,20 @@ class DashboardController extends Controller
         $branchId = $this->branchFilter($request);
         $today = today();
 
-        $invoiceQuery = Invoice::where('status', '!=', 'cancelled')
+        $invoiceQuery = CountedSales::apply(Invoice::query())
             ->when($branchId, fn ($query) => $query->where('branch_id', $branchId));
 
         $todaySales = (clone $invoiceQuery)->whereDate('billed_at', $today)->sum('grand_total');
         $totalSales = (clone $invoiceQuery)->sum('grand_total');
         $outstandingCustomer = (clone $invoiceQuery)->sum('balance_due');
 
-        $metalSales = InvoiceItem::whereHas('invoice', fn ($query) => $query->where('status', '!=', 'cancelled')->when($branchId, fn ($branch) => $branch->where('branch_id', $branchId)))
+        $metalSales = InvoiceItem::whereHas('invoice', fn ($query) => CountedSales::apply($query)->when($branchId, fn ($branch) => $branch->where('branch_id', $branchId)))
             ->select('metal_type', DB::raw('SUM(line_total) as total'), DB::raw('SUM(net_weight) as weight'))
             ->groupBy('metal_type')
             ->get()
             ->keyBy('metal_type');
 
-        $diamondSales = InvoiceItem::whereHas('invoice', fn ($query) => $query->where('status', '!=', 'cancelled')->when($branchId, fn ($branch) => $branch->where('branch_id', $branchId)))
+        $diamondSales = InvoiceItem::whereHas('invoice', fn ($query) => CountedSales::apply($query)->when($branchId, fn ($branch) => $branch->where('branch_id', $branchId)))
             ->where('diamond_charge', '>', 0)
             ->sum('line_total');
 
@@ -72,9 +73,9 @@ class DashboardController extends Controller
 
         $todayProfitEstimate = (clone $invoiceQuery)->whereDate('billed_at', $today)->sum('making_total') * 0.75;
 
-        $branchSales = Branch::withSum(['invoices as total_sales' => fn ($query) => $query->where('status', '!=', 'cancelled')], 'grand_total')->get();
+        $branchSales = Branch::withSum(['invoices as total_sales' => fn ($query) => CountedSales::apply($query)], 'grand_total')->get();
         $staffSales = User::whereIn('role', ['salesperson', 'manager', 'admin'])
-            ->withSum(['salesInvoices as total_sales' => fn ($query) => $query->where('status', '!=', 'cancelled')], 'grand_total')
+            ->withSum(['salesInvoices as total_sales' => fn ($query) => CountedSales::apply($query)], 'grand_total')
             ->orderByDesc('total_sales')
             ->take(5)
             ->get();

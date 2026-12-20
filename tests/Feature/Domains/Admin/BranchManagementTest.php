@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Domains\Admin;
 
+use App\Models\ApprovalRequest;
 use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Expense;
 use App\Models\Invoice;
+use App\Models\MetalRate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -65,6 +67,49 @@ class BranchManagementTest extends TestCase
         $this->assertModelMissing($branch);
         $this->assertModelMissing($counter);
         $this->assertDatabaseHas('activity_logs', ['module' => 'Branch', 'action' => 'delete']);
+    }
+
+    public function test_deleting_a_branch_removes_its_own_rates_instead_of_making_them_global(): void
+    {
+        $globalRate = MetalRate::latestRate('Gold', '22K');
+        $branch = Branch::create(['name' => 'Pop-up Stall', 'code' => 'POP-1']);
+        $branchRate = MetalRate::create([
+            'branch_id' => $branch->id, 'metal_type' => 'Gold', 'purity' => '22K',
+            'rate_per_gram' => 99, 'effective_at' => now(), 'status' => 'approved',
+        ]);
+        $pendingRate = MetalRate::create([
+            'branch_id' => $branch->id, 'metal_type' => 'Gold', 'purity' => '24K',
+            'rate_per_gram' => 120, 'effective_at' => now(), 'status' => 'pending',
+        ]);
+        $approval = ApprovalRequest::create([
+            'branch_id' => $branch->id,
+            'type' => 'rate_change',
+            'subject_type' => MetalRate::class,
+            'subject_id' => $pendingRate->id,
+            'requested_by' => auth()->id(),
+        ]);
+
+        $this->delete(route('admin.branches.destroy', $branch))->assertRedirect()->assertSessionHasNoErrors();
+
+        MetalRate::forgetLatestRates();
+        $this->assertModelMissing($branchRate);
+        $this->assertModelMissing($pendingRate);
+        $this->assertEqualsWithDelta($globalRate, MetalRate::latestRate('Gold', '22K'), 0.001);
+        $approval->refresh();
+        $this->assertSame('rejected', $approval->status);
+        $this->assertSame('Branch deleted', $approval->decision_notes);
+    }
+
+    public function test_branch_sales_leave_out_estimates_and_cancelled_invoices(): void
+    {
+        $branch = Branch::create(['name' => 'Andheri Kiosk', 'code' => 'AND-K']);
+        Invoice::create(['invoice_no' => 'INV-AND-1', 'branch_id' => $branch->id, 'billed_at' => now(), 'grand_total' => 5000]);
+        Invoice::create(['invoice_no' => 'EST-AND-1', 'branch_id' => $branch->id, 'billed_at' => now(), 'grand_total' => 70000, 'invoice_type' => 'estimate', 'status' => 'estimate']);
+        Invoice::create(['invoice_no' => 'CAN-AND-1', 'branch_id' => $branch->id, 'billed_at' => now(), 'grand_total' => 30000, 'status' => 'cancelled']);
+
+        $branches = $this->get(route('admin.branches'))->assertOk()->viewData('branches');
+
+        $this->assertEqualsWithDelta(5000, (float) $branches->firstWhere('id', $branch->id)->total_sales, 0.001);
     }
 
     public function test_refuses_to_delete_the_head_office(): void

@@ -3,7 +3,10 @@
 namespace App\Domains\Admin\Actions;
 
 use App\Domains\Shared\Support\DeleteGuard;
+use App\Models\ApprovalRequest;
 use App\Models\Branch;
+use App\Models\MetalRate;
+use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -11,6 +14,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Deletes a showroom branch that has no business history. Every table below cascades from branches, so a
  * delete would otherwise erase invoices, stock, bills, savings schemes and payroll for that branch.
+ *
+ * The branch's own metal rates are deleted with it, and pending requests about them are closed as rejected.
+ * Left alone, the foreign key would null their branch and turn them into global rates for every branch.
  */
 class DeleteBranch
 {
@@ -41,9 +47,9 @@ class DeleteBranch
     /**
      * @throws ValidationException
      */
-    public function handle(Branch $branch): string
+    public function handle(Branch $branch, ?User $deletedBy = null): string
     {
-        return DB::transaction(function () use ($branch): string {
+        return DB::transaction(function () use ($branch, $deletedBy): string {
             $branch = Branch::query()->lockForUpdate()->findOrFail($branch->id);
 
             if ($branch->is_head_office) {
@@ -53,11 +59,39 @@ class DeleteBranch
             DeleteGuard::ensureUnused($branch, "branch {$branch->name}", self::DEPENDENTS);
 
             $name = $branch->name;
+            $this->deleteBranchRates($branch, $deletedBy);
             $branch->delete();
 
             AuditService::log('Branch', 'delete', "Deleted branch {$name}");
 
             return $name;
         });
+    }
+
+    /**
+     * Deletes the rates published for this branch only, closing any pending approval request about them,
+     * so the nullOnDelete foreign key can't promote them to global rates.
+     */
+    private function deleteBranchRates(Branch $branch, ?User $deletedBy): void
+    {
+        $rateIds = MetalRate::query()->lockForUpdate()->where('branch_id', $branch->id)->pluck('id');
+
+        if ($rateIds->isEmpty()) {
+            return;
+        }
+
+        ApprovalRequest::query()
+            ->where('subject_type', MetalRate::class)
+            ->whereIn('subject_id', $rateIds)
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'rejected',
+                'approved_by' => $deletedBy?->id,
+                'decided_at' => now(),
+                'decision_notes' => 'Branch deleted',
+            ]);
+
+        MetalRate::query()->whereKey($rateIds)->delete();
+        MetalRate::forgetLatestRates();
     }
 }

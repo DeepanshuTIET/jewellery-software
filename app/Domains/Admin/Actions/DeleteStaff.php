@@ -6,6 +6,8 @@ use App\Domains\Admin\Support\StaffRoles;
 use App\Domains\Shared\Authorization\Permissions;
 use App\Domains\Shared\Support\DeleteGuard;
 use App\Models\ApprovalRequest;
+use App\Models\Attendance;
+use App\Models\LeaveRequest;
 use App\Models\SalaryPayment;
 use App\Models\StockAdjustment;
 use App\Models\StockTransfer;
@@ -16,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Deletes an employee account. Refuses to delete yourself, the last active admin, or an employee whose
- * salary, approval or stock records would be erased with them (those foreign keys cascade).
+ * salary, attendance, leave, approval or stock records would be erased with them (those foreign keys cascade).
  */
 class DeleteStaff
 {
@@ -68,6 +70,8 @@ class DeleteStaff
     {
         $dependents = [
             'salary payment(s)' => SalaryPayment::where('user_id', $employee->id)->count(),
+            'attendance record(s)' => Attendance::where('user_id', $employee->id)->count(),
+            'leave request(s)' => LeaveRequest::where('user_id', $employee->id)->count(),
             'approval request(s) they raised' => ApprovalRequest::where('requested_by', $employee->id)->count(),
             'stock transfer(s) they started' => StockTransfer::where('initiated_by', $employee->id)->count(),
             'stock adjustment(s) they requested' => StockAdjustment::where('requested_by', $employee->id)->count(),

@@ -20,7 +20,8 @@ use Illuminate\Validation\ValidationException;
  * return or old-gold receipt) in the same transaction, so either both change or neither does.
  *
  * A request can be decided once. Nobody may approve a request they raised; withdrawing (rejecting) one's
- * own request is allowed. Requests with no subject, or a subject type not listed here (e.g. a discount
+ * own request is allowed. A request the system raised (payload raised_by_system, e.g. a scheduled rate sync)
+ * only carries an admin's name as requester, so that admin may approve it. Requests with no subject, or a subject type not listed here (e.g. a discount
  * request), change only the request row.
  */
 class ApplyApprovalDecision
@@ -52,7 +53,7 @@ class ApplyApprovalDecision
                 ]);
             }
 
-            if ($approved && (int) $approval->requested_by === $decidedBy->id) {
+            if ($approved && ! ($approval->payload['raised_by_system'] ?? false) && (int) $approval->requested_by === $decidedBy->id) {
                 throw ValidationException::withMessages([
                     'approval' => "You can't approve request #{$approval->id} because you raised it. Ask another manager or the admin to approve it.",
                 ]);

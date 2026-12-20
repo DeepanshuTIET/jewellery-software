@@ -174,6 +174,7 @@ class SyncLiveRates
                 'city' => $cityName,
                 'branch_id' => $branchId,
                 'linked_rate_ids' => array_map(fn (MetalRate $rate): int => $rate->id, array_slice($pendingRates, 1)),
+                'raised_by_system' => $userId === null,
             ],
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Domains\Rates;
 
+use App\Domains\Admin\Actions\ApplyApprovalDecision;
 use App\Domains\Rates\Actions\SyncLiveRates;
 use App\Domains\Rates\Support\LiveRatesUnavailable;
 use App\Models\ActivityLog;
@@ -10,6 +11,7 @@ use App\Models\MetalRate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class LiveRateSyncTest extends TestCase
@@ -151,6 +153,36 @@ class LiveRateSyncTest extends TestCase
         $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
         $this->assertSame($this->admin->id, $request->requested_by);
         $this->assertNull(MetalRate::find($request->subject_id)->created_by);
+    }
+
+    public function test_the_admin_can_approve_a_rate_held_by_a_scheduled_sync_on_the_approvals_screen(): void
+    {
+        $this->fakeFeeds(domestic: $this->domesticGold(round($this->gold24 * 0.8, 2)));
+        app(SyncLiveRates::class)->handle('guwahati');
+        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+
+        app(ApplyApprovalDecision::class)->handle($request, true, null, $this->admin);
+
+        $this->assertTrue($request->payload['raised_by_system']);
+        $this->assertSame('approved', $request->fresh()->status);
+        $this->assertSame('approved', MetalRate::find($request->subject_id)->status);
+    }
+
+    public function test_a_user_cannot_approve_a_rate_held_by_their_own_manual_sync(): void
+    {
+        $this->fakeFeeds(domestic: $this->domesticGold(round($this->gold24 * 1.2, 2)));
+        $this->post(route('rates.sync'), ['city' => 'guwahati'])->assertSessionHasNoErrors();
+        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+
+        try {
+            app(ApplyApprovalDecision::class)->handle($request, true, null, $this->admin);
+            $this->fail('Approving your own sync request should be refused.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('because you raised it', $exception->errors()['approval'][0]);
+        }
+
+        $this->assertFalse($request->payload['raised_by_system']);
+        $this->assertSame('pending', $request->fresh()->status);
     }
 
     public function test_the_console_command_reports_held_rates(): void
