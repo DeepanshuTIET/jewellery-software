@@ -47,5 +47,29 @@ class Invoice extends Model
     {
         return $this->hasMany(InvoiceModification::class);
     }
-}
 
+    public function salesReturns()
+    {
+        return $this->hasMany(SalesReturn::class);
+    }
+
+    /** Old-gold receipts deducted on this bill. */
+    public function oldGoldPurchases()
+    {
+        return $this->hasMany(OldGoldPurchase::class);
+    }
+
+    /**
+     * Whether the cancel action would accept this invoice (a pending return also blocks it, checked there).
+     */
+    public function isCancellable(): bool
+    {
+        return $this->invoice_type !== 'estimate' && ! in_array($this->status, ['cancelled', 'returned'], true);
+    }
+
+    /** Only estimates and cancelled invoices may be deleted. */
+    public function isDeletable(): bool
+    {
+        return $this->invoice_type === 'estimate' || $this->status === 'cancelled';
+    }
+}

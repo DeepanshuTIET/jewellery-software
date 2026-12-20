@@ -118,7 +118,7 @@ class JewelleryErpTest extends TestCase
             'customer_id' => $customer->id,
             'invoice_type' => 'sale',
             'gst_type' => 'intra',
-            'payment_method' => 'upi',
+            'payment_method' => 'cash',
             'paid_amount' => 100000,
             'items' => [[
                 'inventory_item_id' => $item->id,

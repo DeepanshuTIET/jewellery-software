@@ -7,15 +7,17 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\PosController;
+use App\Domains\Billing\Http\Controllers\InvoiceController;
+use App\Domains\Billing\Http\Controllers\PosController;
+use App\Domains\Billing\Http\Controllers\SalesReturnController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/pos', [PosController::class, 'index'])->name('pos.index')->middleware("can:module,'pos'");
 Route::post('/pos/calculate', [PosController::class, 'calculatePreview'])->name('pos.calculate')->middleware("can:module,'pos'");
 Route::post('/pos/checkout', [PosController::class, 'store'])->name('pos.store')->middleware("can:module,'pos'");
-Route::get('/invoices', [PosController::class, 'invoices'])->name('pos.invoices')->middleware("can:module,'pos'");
-Route::get('/invoices/{invoice}', [PosController::class, 'showInvoice'])->name('pos.invoice')->middleware("can:module,'pos'");
-Route::delete('/invoices/{invoice}', [PosController::class, 'destroyInvoice'])->name('pos.invoices.destroy')->middleware("can:manage,'pos'");
-Route::post('/invoices/{invoice}/cancel', [PosController::class, 'cancelInvoice'])->name('pos.cancel')->middleware("can:manage,'pos'");
-Route::post('/sales-returns', [PosController::class, 'storeReturn'])->name('pos.returns.store')->middleware("can:module,'pos'");
-Route::delete('/sales-returns/{salesReturn}', [PosController::class, 'destroyReturn'])->name('pos.returns.destroy')->middleware("can:manage,'pos'");
+Route::get('/invoices', [InvoiceController::class, 'index'])->name('pos.invoices')->middleware("can:module,'pos'");
+Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('pos.invoice')->middleware("can:module,'pos'");
+Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('pos.invoices.destroy')->middleware("can:manage,'pos'");
+Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('pos.cancel')->middleware("can:manage,'pos'");
+Route::post('/sales-returns', [SalesReturnController::class, 'store'])->name('pos.returns.store')->middleware("can:module,'pos'");
+Route::delete('/sales-returns/{salesReturn}', [SalesReturnController::class, 'destroy'])->name('pos.returns.destroy')->middleware("can:manage,'pos'");

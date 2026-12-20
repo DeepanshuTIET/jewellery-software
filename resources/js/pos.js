@@ -1,6 +1,6 @@
 import { calculateInvoice, calculateItem } from './price-calculator.js';
 
-/** Item fields posted to the server, in the shape PosController::store expects. */
+/** Item fields posted to the server, in the shape CheckoutRequest expects. */
 export const ITEM_FIELDS = [
     'inventory_item_id', 'product_name', 'metal_type', 'purity',
     'gross_weight', 'stone_weight', 'net_weight', 'metal_rate',
@@ -17,8 +17,12 @@ export const inr = (value) => Number(value || 0).toLocaleString('en-IN', { style
  * POS cart. Totals are calculated locally on every keystroke (price-calculator.js mirrors the
  * server), then confirmed by /pos/calculate. The server figure is shown whenever it is
  * available because it is the one that gets invoiced.
+ *
+ * Stock pieces are priced by the server (approved rate, product making charge and GST), so their
+ * priced fields are read-only here; only the line discount is the cashier's. An old-gold receipt
+ * is picked from the approved, unused receipts of the bill's customer and deducts its valuation.
  */
-export default function jewelleryPos({ catalog, branchId, customItemRate, calculateUrl }) {
+export default function jewelleryPos({ catalog, oldGoldReceipts = [], branchId, customItemRate, calculateUrl }) {
     // Kept outside Alpine's reactive proxy: AbortController breaks when proxied.
     let verifyTimer = null;
     let inFlight = null;
@@ -27,29 +31,56 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
     return {
         ITEM_FIELDS,
         catalog,
+        oldGoldReceipts,
         branchId: String(branchId ?? ''),
+        customerId: '',
         search: '',
         cart: [],
         gstType: 'intra',
+        invoiceType: 'sale',
+        paymentMethod: 'upi',
         discountAmount: 0,
-        oldGoldDeduction: 0,
+        oldGoldPurchaseId: '',
         advanceAdjusted: 0,
         schemeAdjusted: 0,
         paidAmount: 0,
         paidTouched: false,
-        server: { state: 'idle', totals: null },
+        server: { state: 'idle', totals: null, message: '' },
 
         init() {
             this.$watch('fingerprint', () => {
                 this.scheduleVerify(); // drops the stale server figure first
                 this.syncPaid();
             });
+            // A piece can only be billed at its own branch.
+            this.$watch('branchId', () => {
+                this.cart = this.cart.filter((row) => row.inventory_item_id === null || String(row.branch_id) === this.branchId);
+            });
+            // A receipt belongs to one customer (or to walk-ins only).
+            this.$watch('customerId', () => {
+                if (this.oldGoldPurchaseId && !this.eligibleReceipts().some((receipt) => String(receipt.id) === this.oldGoldPurchaseId)) {
+                    this.oldGoldPurchaseId = '';
+                }
+            });
         },
 
         get fingerprint() {
-            return JSON.stringify([this.cart, this.options()]);
+            return JSON.stringify([this.cart, this.serverOptions()]);
         },
 
+        get selectedReceipt() {
+            return this.oldGoldReceipts.find((receipt) => String(receipt.id) === this.oldGoldPurchaseId) ?? null;
+        },
+
+        get oldGoldDeduction() {
+            return this.selectedReceipt?.valuation_amount ?? 0;
+        },
+
+        eligibleReceipts() {
+            return this.oldGoldReceipts.filter((receipt) => String(receipt.customer_id ?? '') === this.customerId);
+        },
+
+        /** Options as the local calculator takes them. */
         options() {
             return {
                 gst_type: this.gstType,
@@ -60,8 +91,32 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
             };
         },
 
+        /** Options as /pos/calculate and checkout take them: the receipt id, not its amount. */
+        serverOptions() {
+            return {
+                branch_id: this.branchId,
+                customer_id: this.customerId || null,
+                gst_type: this.gstType,
+                discount_amount: this.discountAmount,
+                old_gold_purchase_id: this.oldGoldPurchaseId || null,
+                advance_adjusted: this.advanceAdjusted,
+                scheme_adjusted: this.schemeAdjusted,
+            };
+        },
+
         get totals() {
             return this.server.totals ?? calculateInvoice(this.cart, this.options());
+        },
+
+        /** Cash handed over above the bill comes back as change; the invoice records the bill amount. */
+        get change() {
+            if (this.invoiceType === 'estimate' || this.paymentMethod !== 'cash') return 0;
+            return Math.max(0, Number(this.paidAmount || 0) - this.totals.grand_total);
+        },
+
+        get overpaid() {
+            return this.invoiceType !== 'estimate' && this.paymentMethod !== 'cash'
+                && Number(this.paidAmount || 0) - this.totals.grand_total > 0.005;
         },
 
         get serverStatus() {
@@ -70,6 +125,7 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
                 pending: { message: 'Checking total with server…', tone: 'text-slate-400' },
                 match: { message: 'Total confirmed by server.', tone: 'text-emerald-300' },
                 differs: { message: 'Server total differs from the preview. The server figure above will be invoiced.', tone: 'text-amber-300' },
+                invalid: { message: `The server can't bill this yet: ${this.server.message}`, tone: 'text-rose-300' },
                 error: { message: "Couldn't reach the server to confirm. The total is recalculated when you save.", tone: 'text-rose-300' },
             }[this.server.state];
         },
@@ -94,7 +150,7 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
 
         filteredCatalog() {
             const query = this.search.toLowerCase().trim();
-            const available = this.catalog.filter((item) => !this.inCart(item));
+            const available = this.catalog.filter((item) => String(item.branch_id) === this.branchId && !this.inCart(item));
             if (!query) return available.slice(0, 12);
             return available.filter((item) =>
                 item.name.toLowerCase().includes(query)
@@ -119,6 +175,7 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
             if (this.inCart(item)) return;
             this.cart.push({
                 uid: nextUid++,
+                branch_id: item.branch_id,
                 inventory_item_id: item.id,
                 product_name: item.name,
                 metal_type: item.metal_type,
@@ -142,6 +199,7 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
         addCustomItem() {
             this.cart.push({
                 uid: nextUid++,
+                branch_id: null,
                 inventory_item_id: null,
                 product_name: 'Custom 22K Gold Jewellery',
                 metal_type: 'Gold',
@@ -182,10 +240,10 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
             inFlight?.abort();
             inFlight = null;
             if (this.cart.length === 0) {
-                this.server = { state: 'idle', totals: null };
+                this.server = { state: 'idle', totals: null, message: '' };
                 return;
             }
-            this.server = { state: 'pending', totals: null };
+            this.server = { state: 'pending', totals: null, message: '' };
             verifyTimer = setTimeout(() => this.verify(), VERIFY_DELAY_MS);
         },
 
@@ -202,19 +260,26 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
                         Accept: 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
                     },
-                    body: JSON.stringify({ items: this.cart.map(this.payloadItem), ...this.options() }),
+                    body: JSON.stringify({ items: this.cart.map(this.payloadItem), ...this.serverOptions() }),
                     signal: controller.signal,
                 });
+                if (response.status === 422) {
+                    const body = await response.json();
+                    if (inFlight !== controller) return;
+                    const [first] = Object.values(body.errors ?? {}).flat();
+                    this.server = { state: 'invalid', totals: null, message: first ?? body.message ?? '' };
+                    return;
+                }
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const totals = await response.json();
                 if (inFlight !== controller) return;
 
                 const matches = Math.abs(totals.grand_total - local.grand_total) < 0.005;
-                this.server = { state: matches ? 'match' : 'differs', totals };
+                this.server = { state: matches ? 'match' : 'differs', totals, message: '' };
                 this.syncPaid();
             } catch (error) {
                 if (error.name === 'AbortError' || inFlight !== controller) return;
-                this.server = { state: 'error', totals: null };
+                this.server = { state: 'error', totals: null, message: '' };
             }
         },
 

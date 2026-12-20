@@ -37,17 +37,21 @@
                             </td>
                             <td class="px-3 py-2 text-right space-x-2">
                                 <a href="{{ route('pos.invoice', $inv) }}" class="text-xs text-slate-600 hover:underline">Print</a>
-                                @if($inv->status !== 'cancelled')
-                                    <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline" data-confirm="Cancel invoice {{ $inv->invoice_no }}? Its pieces go back into stock. This can't be undone.">
-                                        @csrf
-                                        <button type="submit" class="text-xs text-rose-600 hover:underline">Cancel</button>
-                                    </form>
-                                @endif
-                                <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" data-confirm="Delete invoice {{ $inv->invoice_no }}? This will restore stock.">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
-                                </form>
+                                @can('manage', 'pos')
+                                    @if($inv->isCancellable())
+                                        <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline" data-confirm="Cancel invoice {{ $inv->invoice_no }}? Its pieces go back into stock, and its balance and loyalty points are reversed. This can't be undone.">
+                                            @csrf
+                                            <button type="submit" class="text-xs text-rose-600 hover:underline">Cancel</button>
+                                        </form>
+                                    @endif
+                                    @if($inv->isDeletable())
+                                        <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" data-confirm="Delete {{ $inv->invoice_type === 'estimate' ? 'estimate' : 'cancelled invoice' }} {{ $inv->invoice_no }}? This can't be undone.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
+                                        </form>
+                                    @endif
+                                @endcan
                             </td>
                         </tr>
                     @empty
@@ -65,8 +69,8 @@
             <form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm">
                 @csrf
                 <x-select id="return-invoice" label="Original invoice" name="invoice_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                    @foreach($invoices as $inv)
-                        <option value="{{ $inv->id }}">{{ $inv->invoice_no }} — @inr($inv->grand_total, 0)</option>
+                    @foreach($invoices->filter(fn ($invoice) => $invoice->isCancellable()) as $inv)
+                        <option value="{{ $inv->id }}" @selected(old('invoice_id') == $inv->id)>{{ $inv->invoice_no }} — @inr($inv->grand_total, 0)</option>
                     @endforeach
                 </x-select>
                 <div class="grid grid-cols-2 gap-2">
@@ -96,16 +100,20 @@
                 @forelse($returns as $ret)
                     <div class="border-b border-slate-100 pb-2 flex justify-between items-center">
                         <div>
-                            <div class="font-semibold">{{ $ret->return_no }} ({{ $ret->return_type }})</div>
+                            <div class="font-semibold">{{ $ret->return_no }} ({{ $ret->return_type }}) <x-status-badge :status="$ret->status" /></div>
                             <div class="text-slate-500">{{ $ret->invoice->invoice_no ?? '' }} · {{ $ret->reason }}</div>
                         </div>
                         <div class="text-right flex items-center gap-2">
                             <span class="font-semibold">@inr($ret->refund_amount, 0)</span>
-                            <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" data-confirm="Delete return record {{ $ret->return_no }}?">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete</button>
-                            </form>
+                            @can('manage', 'pos')
+                                @if($ret->isDeletable())
+                                    <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" data-confirm="Delete return record {{ $ret->return_no }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete</button>
+                                    </form>
+                                @endif
+                            @endcan
                         </div>
                     </div>
                 @empty

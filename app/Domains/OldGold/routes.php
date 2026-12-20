@@ -7,7 +7,7 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\OldGoldController;
+use App\Domains\OldGold\Http\Controllers\OldGoldController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/old-gold', [OldGoldController::class, 'index'])->name('old_gold.index')->middleware("can:module,'pos'");

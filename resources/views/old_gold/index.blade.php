@@ -29,8 +29,9 @@
             <div class="grid grid-cols-3 gap-2">
                 <x-input id="old-gold-tested-purity" label="Tested purity" name="tested_purity" value="22K" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
                 <x-input id="old-gold-purity-pct" label="Purity %" type="number" min="0" step="0.01" inputmode="decimal" name="purity_pct" x-model.number="purityPct" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
-                <x-input id="old-gold-rate" label="24K rate ₹/g" type="number" min="0" step="0.01" inputmode="decimal" name="applied_rate" x-model.number="rate" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-rate" label="24K rate ₹/g" type="number" min="0" step="0.01" inputmode="decimal" name="applied_rate" x-model.number="rate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
+            <p class="text-[11px] text-slate-500">The 24K rate starts at today's approved rate. Leave it blank to use that rate; a typed rate must be within 20% of it.</p>
             <div class="grid grid-cols-3 gap-2">
                 <x-input id="old-gold-deduction" label="Deduction %" type="number" min="0" step="0.1" inputmode="decimal" name="deduction_pct" x-model.number="deduction" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
                 <x-input id="old-gold-melting-loss" label="Melting loss %" type="number" min="0" step="0.1" inputmode="decimal" name="melting_loss_pct" x-model.number="meltingLoss" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
@@ -85,20 +86,27 @@
                             <td class="px-3 py-2 text-right font-bold">@inr($p->valuation_amount, 2)</td>
                             <td class="px-3 py-2 text-center"><x-status-badge :status="$p->status" /></td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                @if($p->status !== 'refinery_transferred')
-                                    <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1" data-confirm="Send {{ $p->receipt_no }} to the refinery? This can't be undone.">
-                                        @csrf
-                                        <input type="text" name="refinery_name" value="MMTC-PAMP" aria-label="Refinery for {{ $p->receipt_no }}" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
-                                        <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
-                                    </form>
-                                @else
+                                @if($p->refinery_name)
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
+                                @elseif($p->invoice_id)
+                                    <span class="text-slate-500">Adjusted on invoice</span>
                                 @endif
-                                <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" data-confirm="Delete old gold purchase {{ $p->receipt_no }}?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>
-                                </form>
+                                @can('manage', 'pos')
+                                    @if($p->canGoToRefinery())
+                                        <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1" data-confirm="Send {{ $p->receipt_no }} to the refinery? This can't be undone.">
+                                            @csrf
+                                            <input type="text" name="refinery_name" value="MMTC-PAMP" required maxlength="255" aria-label="Refinery for {{ $p->receipt_no }}" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
+                                            <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
+                                        </form>
+                                    @endif
+                                    @if($p->isDeletable())
+                                        <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" data-confirm="Delete old gold purchase {{ $p->receipt_no }}?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>
+                                        </form>
+                                    @endif
+                                @endcan
                             </td>
                         </tr>
                     @empty
