@@ -19,7 +19,8 @@
     <label for="{{ $id }}" class="{{ $labelClass }}">{{ $label }}@if($attributes->has('required'))<span class="text-rose-600" aria-hidden="true"> *</span>@endif</label>
     <input id="{{ $id }}" type="{{ $type }}"
         {{ $attributes->except(['type', 'value'])->class(['w-full', 'border-rose-400' => $error]) }}
-        @if(! is_null($value)) value="{{ $value }}" @endif
+        {{-- value="{{ ... }}" on <x-input> arrives already escaped; e(.., false) keeps it from being escaped twice, like Laravel's own attribute bag. --}}
+        @if(! is_null($value)) value="{!! e($value, false) !!}" @endif
         @if($error) aria-invalid="true" @endif
         @if($describedBy) aria-describedby="{{ $describedBy }}" @endif>
     @if($hint)

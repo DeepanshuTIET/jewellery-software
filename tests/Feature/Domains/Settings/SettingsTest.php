@@ -39,6 +39,28 @@ class SettingsTest extends TestCase
         $this->assertSame('3.0', $response->viewData('settings')['default_gst_rate']);
     }
 
+    public function test_text_with_an_ampersand_is_encoded_once_so_saving_does_not_grow_it(): void
+    {
+        Setting::set('tagline', 'Gold & Diamonds');
+
+        $this->get(route('settings.index'))
+            ->assertOk()
+            ->assertSee('value="Gold &amp; Diamonds"', false)
+            ->assertDontSee('&amp;amp;', false);
+
+        $this->from(route('settings.index'))->post(route('settings.update'), [
+            'business_name' => '',
+            'tagline' => 'Tom & Jerry <b>',
+            'default_rate_city' => 'mumbai',
+            'default_making_type' => 'percentage',
+            'default_gst_rate' => '3',
+        ])->assertSessionHasErrors('business_name');
+
+        $this->get(route('settings.index'))
+            ->assertSee('value="Tom &amp; Jerry &lt;b&gt;"', false)
+            ->assertDontSee('&amp;amp;', false);
+    }
+
     public function test_saves_the_profile_and_audits_it(): void
     {
         $this->post(route('settings.update'), [
