@@ -40,9 +40,12 @@ class OldGoldPurchase extends Model
         return $this->status === 'approved' && $this->refinery_transfer_date === null;
     }
 
-    /** Gold that left for the refinery or melting, or that was adjusted on a bill, is custody history. */
+    /**
+     * Only a receipt the shop never accepted (pending or rejected) and that no bill uses can be deleted. An
+     * approved receipt is the custody record of gold the shop holds or sent on, so it stays.
+     */
     public function isDeletable(): bool
     {
-        return ! in_array($this->status, ['refinery_transferred', 'melted'], true) && $this->invoice_id === null;
+        return in_array($this->status, ['pending_approval', 'rejected'], true) && $this->invoice_id === null;
     }
 }

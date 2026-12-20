@@ -2,11 +2,10 @@
 
 namespace App\Domains\Billing\Actions;
 
+use App\Domains\Billing\Support\CustomerReversal;
 use App\Domains\Billing\Support\SoldPieces;
-use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoiceModification;
-use App\Models\LoyaltyTransaction;
 use App\Models\SalesReturn;
 use App\Models\User;
 use App\Services\AuditService;
@@ -33,7 +32,7 @@ class CancelInvoice
             $this->ensureCancellable($invoice);
 
             $restored = SoldPieces::restore($invoice, 'sale_cancelled', "Invoice {$invoice->invoice_no} cancelled", $user);
-            $pointsReversed = $this->reverseCustomer($invoice);
+            $pointsReversed = CustomerReversal::reverse($invoice, 'cancelled');
             $receipts = $invoice->oldGoldPurchases()->lockForUpdate()->get();
             $invoice->oldGoldPurchases()->update(['invoice_id' => null]);
 
@@ -77,44 +76,5 @@ class CancelInvoice
         if ($refusal !== null) {
             throw ValidationException::withMessages(['cancel' => $refusal]);
         }
-    }
-
-    /**
-     * Takes back what checkout added to the customer: the unpaid balance and the points earned. Neither
-     * goes below zero (points may have been redeemed since); the points actually taken back are recorded.
-     */
-    private function reverseCustomer(Invoice $invoice): int
-    {
-        if ($invoice->customer_id === null) {
-            return 0;
-        }
-
-        $customer = Customer::lockForUpdate()->find($invoice->customer_id);
-
-        if ($customer === null) {
-            return 0;
-        }
-
-        $outstanding = (float) $customer->outstanding_balance;
-        $customer->outstanding_balance = max(0, round($outstanding - (float) $invoice->balance_due, 2));
-
-        $earned = (int) LoyaltyTransaction::where('customer_id', $customer->id)
-            ->where('reference', $invoice->invoice_no)
-            ->sum('points');
-        $reversed = max(0, min($earned, (int) $customer->loyalty_points));
-        $customer->loyalty_points = (int) $customer->loyalty_points - $reversed;
-        $customer->save();
-
-        if ($reversed > 0) {
-            LoyaltyTransaction::create([
-                'customer_id' => $customer->id,
-                'points' => -$reversed,
-                'type' => 'adjust',
-                'reference' => $invoice->invoice_no,
-                'description' => "Reversed: invoice {$invoice->invoice_no} cancelled",
-            ]);
-        }
-
-        return $reversed;
     }
 }

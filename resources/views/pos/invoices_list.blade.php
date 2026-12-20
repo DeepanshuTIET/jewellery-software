@@ -86,7 +86,7 @@
                     <x-input id="return-purity" label="Purity" name="tested_purity" value="22K" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <x-input id="return-value" label="Return value ₹" type="number" min="0" step="0.01" inputmode="decimal" name="return_value" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                    <x-input id="return-value" label="Return value ₹" type="number" min="0" step="0.01" inputmode="decimal" name="return_value" required hint="A return covers the whole bill and restocks all its pieces." class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                     <x-input id="return-refund" label="Refund ₹" type="number" min="0" step="0.01" inputmode="decimal" name="refund_amount" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <x-input id="return-reason" label="Reason" name="reason" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />

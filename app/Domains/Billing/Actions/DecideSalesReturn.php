@@ -2,6 +2,7 @@
 
 namespace App\Domains\Billing\Actions;
 
+use App\Domains\Billing\Support\CustomerReversal;
 use App\Domains\Billing\Support\SoldPieces;
 use App\Domains\Shared\Contracts\DecidesApproval;
 use App\Models\ApprovalRequest;
@@ -13,8 +14,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Applies a manager's decision on a pending sales return. Approving marks the invoice returned and puts
- * its pieces back into stock; rejecting only marks the return rejected.
+ * Applies a manager's decision on a pending sales return. Approving marks the invoice returned, puts its
+ * pieces back into stock and takes its unpaid balance and earned loyalty points off the customer, as a
+ * cancel would; rejecting only marks the return rejected.
  *
  * The Admin approvals screen marks the ApprovalRequest itself decided, in the same transaction.
  */
@@ -70,11 +72,15 @@ class DecideSalesReturn implements DecidesApproval
         }
 
         $return->update(['status' => 'approved', 'approved_by' => $approvedBy->id]);
-        $invoice->update(['status' => 'returned']);
         $restored = SoldPieces::restore($invoice, 'return_in', "Returned on {$return->return_no}", $approvedBy);
+        $pointsReversed = CustomerReversal::reverse($invoice, 'returned');
+        $balanceDue = (float) $invoice->balance_due;
+        $invoice->update(['status' => 'returned', 'balance_due' => 0]);
 
         AuditService::log('SalesReturn', 'approve', "Approved sales return {$return->return_no} on {$invoice->invoice_no}", $return, array_filter([
             'restored_pieces' => $restored,
+            'loyalty_reversed' => $pointsReversed,
+            'balance_written_off' => $balanceDue,
         ]));
 
         return $restored;

@@ -201,9 +201,19 @@ class OldGoldPurchaseTest extends TestCase
         $this->assertDatabaseHas('approval_requests', ['subject_type' => OldGoldPurchase::class, 'subject_id' => $record->id, 'status' => 'rejected']);
     }
 
-    public function test_approved_unused_receipt_can_be_deleted(): void
+    public function test_approved_unused_receipt_cannot_be_deleted(): void
     {
-        $record = $this->exchangeReceipt();
+        $record = $this->exchangeReceipt(['settlement_type' => 'cash']);
+
+        $this->delete(route('old_gold.destroy', $record))
+            ->assertSessionHasErrors(['delete' => "Can't delete {$record->receipt_no}: it is approved, so it is the custody record of gold the shop holds."]);
+
+        $this->assertModelExists($record);
+    }
+
+    public function test_rejected_receipt_can_be_deleted(): void
+    {
+        $record = $this->exchangeReceipt(['status' => 'rejected']);
 
         $this->delete(route('old_gold.destroy', $record))->assertSessionHasNoErrors();
 
@@ -213,21 +223,24 @@ class OldGoldPurchaseTest extends TestCase
     public function test_page_hides_refinery_and_delete_for_custody_records_and_for_cashiers(): void
     {
         $sent = $this->exchangeReceipt(['status' => 'refinery_transferred', 'refinery_name' => 'MMTC-PAMP', 'refinery_transfer_date' => now()]);
-        $open = $this->exchangeReceipt();
+        $approved = $this->exchangeReceipt();
+        $open = $this->exchangeReceipt(['status' => 'pending_approval']);
         $action = fn (string $url): string => 'action="'.$url.'"';
 
         $this->get(route('old_gold.index'))
             ->assertOk()
             ->assertDontSee($action(route('old_gold.refinery', $sent)), false)
             ->assertDontSee($action(route('old_gold.destroy', $sent)), false)
-            ->assertSee($action(route('old_gold.refinery', $open)), false)
+            ->assertSee($action(route('old_gold.refinery', $approved)), false)
+            ->assertDontSee($action(route('old_gold.destroy', $approved)), false)
+            ->assertDontSee($action(route('old_gold.refinery', $open)), false)
             ->assertSee($action(route('old_gold.destroy', $open)), false);
 
         $this->enforceRoles();
         $this->actingAs($this->user('cashier@jewelerp.in'))
             ->get(route('old_gold.index'))
             ->assertOk()
-            ->assertDontSee($action(route('old_gold.refinery', $open)), false)
+            ->assertDontSee($action(route('old_gold.refinery', $approved)), false)
             ->assertDontSee($action(route('old_gold.destroy', $open)), false);
     }
 

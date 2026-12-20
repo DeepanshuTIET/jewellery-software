@@ -255,6 +255,31 @@ class CheckoutTest extends TestCase
             ->assertSessionHasErrors(['old_gold_purchase_id' => "Old gold receipt {$receipt->receipt_no} was already adjusted on another invoice."]);
     }
 
+    public function test_exchange_receipt_sent_to_the_refinery_can_be_adjusted_again_once_its_invoice_is_cancelled(): void
+    {
+        $receipt = $this->exchangeReceipt(['valuation_amount' => 12000]);
+        $payload = ['customer_id' => $receipt->customer_id, 'old_gold_purchase_id' => $receipt->id];
+        $this->checkout([$this->customItem()], $payload)->assertSessionHasNoErrors();
+        $first = Invoice::latest('id')->firstOrFail();
+
+        $this->post(route('old_gold.refinery', $receipt), ['refinery_name' => 'MMTC-PAMP'])->assertSessionHasNoErrors();
+        $this->post(route('pos.cancel', $first))->assertSessionHasNoErrors();
+        $this->assertSame('refinery_transferred', $receipt->fresh()->status);
+        $this->assertNull($receipt->fresh()->invoice_id);
+
+        $this->get(route('pos.index'))->assertOk()
+            ->assertViewHas('oldGoldAvailable', fn ($receipts): bool => $receipts->contains('id', $receipt->id));
+
+        $this->checkout([$this->customItem()], $payload)->assertSessionHasNoErrors();
+
+        $second = Invoice::latest('id')->firstOrFail();
+        $this->assertEquals(12000, $second->old_gold_deduction);
+        $this->assertSame($second->id, $receipt->fresh()->invoice_id);
+
+        $this->checkout([$this->customItem()], $payload)
+            ->assertSessionHasErrors(['old_gold_purchase_id' => "Old gold receipt {$receipt->receipt_no} was already adjusted on another invoice."]);
+    }
+
     public function test_free_typed_old_gold_amount_is_ignored(): void
     {
         $this->checkout([$this->customItem()], ['old_gold_deduction' => 50000])->assertSessionHasNoErrors();
@@ -280,7 +305,7 @@ class CheckoutTest extends TestCase
         return [
             'pending approval' => [['status' => 'pending_approval'], false],
             'rejected' => [['status' => 'rejected'], false],
-            'sent to refinery' => [['status' => 'refinery_transferred'], false],
+            'melted' => [['status' => 'melted'], false],
             'settled in cash' => [['settlement_type' => 'cash'], false],
             'walk-in receipt on a customer bill' => [['customer_id' => null], false],
             'customer receipt on a walk-in bill' => [[], true],

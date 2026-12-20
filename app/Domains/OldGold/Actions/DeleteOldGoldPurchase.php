@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Deletes an old-gold receipt that is still only a record: not adjusted on a bill and not sent to the
- * refinery. Deleting a pending receipt withdraws its approval request.
+ * Deletes an old-gold receipt the shop never accepted (pending approval or rejected) and that no bill
+ * uses. Approved, refined and melted receipts are custody records and stay. Deleting a pending receipt
+ * withdraws its approval request.
  */
 class DeleteOldGoldPurchase
 {
@@ -24,9 +25,11 @@ class DeleteOldGoldPurchase
             $record = OldGoldPurchase::lockForUpdate()->findOrFail($record->id);
 
             if (! $record->isDeletable()) {
-                DeleteGuard::refuse($record->invoice_id !== null
-                    ? "Can't delete {$record->receipt_no}: it is adjusted on an invoice. Cancel that invoice first."
-                    : "Can't delete {$record->receipt_no}: the gold has gone to ".($record->refinery_name ?: 'the refinery').' and the receipt is its custody record.');
+                DeleteGuard::refuse(match (true) {
+                    $record->invoice_id !== null => "Can't delete {$record->receipt_no}: it is adjusted on an invoice. Cancel that invoice first.",
+                    $record->status === 'approved' => "Can't delete {$record->receipt_no}: it is approved, so it is the custody record of gold the shop holds.",
+                    default => "Can't delete {$record->receipt_no}: the gold has gone to ".($record->refinery_name ?: 'the refinery').' and the receipt is its custody record.',
+                });
             }
 
             ApprovalRequest::where('subject_type', OldGoldPurchase::class)

@@ -202,7 +202,8 @@ class InvoicePricer
     /**
      * A receipt can be deducted once, only when approved, only for gold taken in exchange (cash and bank
      * settlements were already paid out), and only on a bill for the same customer. A walk-in receipt
-     * (no customer) can only be used on a walk-in bill.
+     * (no customer) can only be used on a walk-in bill. Sending the gold to the refinery doesn't change
+     * the credit owed, so a refinery-transferred receipt that no bill uses can still be deducted.
      *
      * @param  array<string, mixed>  $data
      * @param  array<string, string>  $errors
@@ -221,7 +222,7 @@ class InvoicePricer
         $error = match (true) {
             $receipt === null => 'This old gold receipt no longer exists.',
             $receipt->invoice_id !== null => "Old gold receipt {$receipt->receipt_no} was already adjusted on another invoice.",
-            $receipt->status !== 'approved' => "Old gold receipt {$receipt->receipt_no} is ".str_replace('_', ' ', $receipt->status).'. Only approved receipts can be adjusted.',
+            ! in_array($receipt->status, ['approved', 'refinery_transferred'], true) => "Old gold receipt {$receipt->receipt_no} is ".str_replace('_', ' ', $receipt->status).'. Only approved receipts can be adjusted.',
             $receipt->settlement_type !== 'exchange' => "Old gold receipt {$receipt->receipt_no} was settled in {$receipt->settlement_type}, so it can't also be adjusted against a bill.",
             ($receipt->customer_id === null ? null : (int) $receipt->customer_id) !== $customerId => "Old gold receipt {$receipt->receipt_no} belongs to ".($receipt->customer_id === null ? 'a walk-in customer' : 'another customer').'. Pick the same customer on the bill.',
             default => null,

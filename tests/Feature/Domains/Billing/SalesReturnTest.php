@@ -6,6 +6,7 @@ use App\Domains\Billing\Actions\DecideSalesReturn;
 use App\Models\ApprovalRequest;
 use App\Models\InventoryItem;
 use App\Models\Invoice;
+use App\Models\LoyaltyTransaction;
 use App\Models\SalesReturn;
 use App\Models\StockMovement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -118,6 +119,65 @@ class SalesReturnTest extends TestCase
         $value = (float) $this->invoice->grand_total + 1;
 
         $this->storeReturn(['return_value' => $value, 'refund_amount' => $value])->assertSessionHasErrors('return_value');
+    }
+
+    public function test_partial_return_on_an_invoice_with_several_pieces_is_refused(): void
+    {
+        $ring = $this->availablePiece();
+        $chain = $this->availablePiece(skip: 1);
+        $this->checkout([$this->stockItem($ring), $this->stockItem($chain)])->assertSessionHasNoErrors();
+        $invoice = Invoice::latest('id')->firstOrFail();
+
+        $this->storeReturn(['invoice_id' => $invoice->id, 'return_value' => 1000, 'refund_amount' => 900])
+            ->assertSessionHasErrors(['return_value' => 'A return covers the whole invoice and puts all its pieces back in stock. Enter the full invoice total, or cancel and re-bill the pieces the customer keeps.']);
+
+        $this->assertSame(0, SalesReturn::where('invoice_id', $invoice->id)->count());
+        $this->assertSame('sold', $ring->fresh()->status);
+        $this->assertSame('sold', $chain->fresh()->status);
+
+        $total = (float) $invoice->grand_total;
+        $this->storeReturn(['invoice_id' => $invoice->id, 'return_value' => $total, 'refund_amount' => $total])->assertSessionHasNoErrors();
+
+        $this->assertSame('available', $ring->fresh()->status);
+        $this->assertSame('available', $chain->fresh()->status);
+    }
+
+    public function test_approved_return_reverses_the_customer_balance_and_loyalty(): void
+    {
+        $customer = $this->customer();
+        $invoice = $this->sell($this->availablePiece(), ['customer_id' => $customer->id]);
+        $this->assertGreaterThan(0, (float) $invoice->balance_due);
+        $this->assertGreaterThan(0, (int) LoyaltyTransaction::where('reference', $invoice->invoice_no)->sum('points'));
+
+        $this->storeReturn(['invoice_id' => $invoice->id])->assertSessionHasNoErrors();
+
+        $invoice->refresh();
+        $this->assertSame('returned', $invoice->status);
+        $this->assertEquals(0, $invoice->balance_due);
+        $this->assertEquals($customer->outstanding_balance, $customer->fresh()->outstanding_balance);
+        $this->assertSame($customer->loyalty_points, $customer->fresh()->loyalty_points);
+        $this->assertSame(0, (int) LoyaltyTransaction::where('reference', $invoice->invoice_no)->sum('points'));
+        $this->assertTrue(LoyaltyTransaction::where('reference', $invoice->invoice_no)->where('description', "Reversed: invoice {$invoice->invoice_no} returned")->exists());
+    }
+
+    public function test_approving_a_pending_return_reverses_the_customer_once_and_blocks_a_cancel(): void
+    {
+        $customer = $this->customer();
+        $this->invoice = $this->sell($this->availablePiece(), ['customer_id' => $customer->id]);
+        $return = $this->pendingReturn();
+
+        app(DecideSalesReturn::class)->decide(new ApprovalRequest(['subject_id' => $return->id]), true, $this->user('manager@jewelerp.in'));
+
+        $this->assertEquals(0, $this->invoice->fresh()->balance_due);
+        $this->assertEquals($customer->outstanding_balance, $customer->fresh()->outstanding_balance);
+        $this->assertSame($customer->loyalty_points, $customer->fresh()->loyalty_points);
+
+        $this->post(route('pos.cancel', $this->invoice))->assertSessionHasErrors('cancel');
+
+        $this->assertSame('returned', $this->invoice->fresh()->status);
+        $this->assertEquals($customer->outstanding_balance, $customer->fresh()->outstanding_balance);
+        $this->assertSame($customer->loyalty_points, $customer->fresh()->loyalty_points);
+        $this->assertSame(1, LoyaltyTransaction::where('reference', $this->invoice->invoice_no)->where('points', '<', 0)->count());
     }
 
     public function test_cancelled_invoice_cannot_be_returned(): void

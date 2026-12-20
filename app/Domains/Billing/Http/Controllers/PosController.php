@@ -42,7 +42,7 @@ class PosController extends Controller
             ->values();
 
         $oldGoldAvailable = OldGoldPurchase::with('customer:id,name')
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'refinery_transferred'])
             ->where('settlement_type', 'exchange')
             ->whereNull('invoice_id')
             ->latest()

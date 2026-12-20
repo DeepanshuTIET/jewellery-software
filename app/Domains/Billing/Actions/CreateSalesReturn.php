@@ -77,6 +77,9 @@ class CreateSalesReturn
     }
 
     /**
+     * A return undoes the whole sale: approving it restores every piece on the invoice. An invoice with
+     * several pieces therefore can't take a partial return value; a single-piece invoice may.
+     *
      * @throws ValidationException
      */
     private function ensureReturnable(Invoice $invoice, float $returnValue): void
@@ -86,6 +89,8 @@ class CreateSalesReturn
             $invoice->status === 'cancelled' => ['invoice_id' => "{$invoice->invoice_no} is cancelled, so it can't be returned."],
             SalesReturn::where('invoice_id', $invoice->id)->whereIn('status', ['pending_approval', 'approved'])->exists() => ['invoice_id' => "{$invoice->invoice_no} already has a sales return. Delete or reject that one first."],
             $returnValue > (float) $invoice->grand_total => ['return_value' => 'The return value can\'t be more than the invoice total of '.CurrencyFormatter::inr($invoice->grand_total, 2).'.'],
+            $returnValue < (float) $invoice->grand_total
+                && $invoice->items()->whereNotNull('inventory_item_id')->count() > 1 => ['return_value' => 'A return covers the whole invoice and puts all its pieces back in stock. Enter the full invoice total, or cancel and re-bill the pieces the customer keeps.'],
             default => [],
         };
 
