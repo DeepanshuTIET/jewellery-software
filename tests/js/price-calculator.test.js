@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculateInvoice, calculateItem, round } from '../../resources/js/pos-calc.js';
+import { calculateInvoice, calculateItem, calculateOldGold, round } from '../../resources/js/price-calculator.js';
 
 // Same fixtures as tests/Unit/PosCalcParityTest.php, so browser and server agree.
 const cases = JSON.parse(readFileSync(new URL('../fixtures/pos-calc-cases.json', import.meta.url)));
+const oldGoldCases = JSON.parse(readFileSync(new URL('../fixtures/old-gold-cases.json', import.meta.url)));
 
 for (const { name, items, options, expected } of cases) {
     test(name, () => {
@@ -44,3 +45,12 @@ test('round rounds half away from zero on decimal values', () => {
     assert.equal(round(0.1 + 0.2, 2), 0.3);
     assert.equal(round(1e-7, 2), 0);
 });
+
+for (const { name, input, expected } of oldGoldCases) {
+    test(`old gold: ${name}`, () => {
+        const actual = calculateOldGold(input);
+        for (const [key, value] of Object.entries(expected)) {
+            assert.equal(actual[key], value, key);
+        }
+    });
+}

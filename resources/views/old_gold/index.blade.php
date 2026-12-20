@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit" x-data="{ gross: 10, stone: 0, purityPct: 91.6, rate: {{ $rate24k }}, ded: 2, melt: 1 }">
+    <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit" x-data="oldGoldValuation(@js((float) $rate24k))">
         <h2 class="text-base font-semibold text-slate-800 mb-3">Old Gold Valuation & Registration</h2>
         <form action="{{ route('old_gold.store') }}" method="POST" class="space-y-2.5 text-xs">
             @csrf
@@ -32,8 +32,8 @@
                 <x-input id="old-gold-rate" label="24K rate ₹/g" type="number" min="0" step="0.01" inputmode="decimal" name="applied_rate" x-model.number="rate" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <x-input id="old-gold-deduction" label="Deduction %" type="number" min="0" step="0.1" inputmode="decimal" name="deduction_pct" x-model.number="ded" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
-                <x-input id="old-gold-melting-loss" label="Melting loss %" type="number" min="0" step="0.1" inputmode="decimal" name="melting_loss_pct" x-model.number="melt" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-deduction" label="Deduction %" type="number" min="0" step="0.1" inputmode="decimal" name="deduction_pct" x-model.number="deduction" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-melting-loss" label="Melting loss %" type="number" min="0" step="0.1" inputmode="decimal" name="melting_loss_pct" x-model.number="meltingLoss" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
                 <x-select id="old-gold-settlement" label="Settlement" name="settlement_type" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
                     <option value="exchange">Exchange</option>
                     <option value="cash">Cash</option>
@@ -42,11 +42,12 @@
             </div>
 
             <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
-                <div class="flex justify-between"><span>Net Weight:</span><span class="font-semibold" x-text="(gross - stone).toFixed(3) + ' g'"></span></div>
-                <div class="flex justify-between"><span>Fine Gold Weight:</span><span class="font-semibold" x-text="((gross - stone) * (purityPct/100)).toFixed(3) + ' g'"></span></div>
+                <div class="flex justify-between"><span>Net weight</span><span class="font-semibold tabular-nums" x-text="result.net_weight.toFixed(3) + ' g'"></span></div>
+                <div class="flex justify-between"><span>Fine gold weight</span><span class="font-semibold tabular-nums" x-text="result.fine_gold_weight.toFixed(3) + ' g'"></span></div>
+                <div class="flex justify-between"><span>After deduction & melting loss</span><span class="font-semibold tabular-nums" x-text="result.effective_weight.toFixed(3) + ' g'"></span></div>
                 <div class="flex justify-between text-sm font-bold text-amber-800 border-t border-amber-200 pt-1">
-                    <span>Estimated Valuation:</span>
-                    <span>₹<span x-text="Math.round(((gross - stone) * (purityPct/100)) * (1 - (ded + melt)/100) * rate).toLocaleString('en-IN')"></span></span>
+                    <span>Estimated valuation</span>
+                    <span class="tabular-nums" x-text="inr(result.valuation_amount)"></span>
                 </div>
             </div>
 

@@ -1,11 +1,33 @@
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
-import jewelleryPos from './pos.js';
+import jewelleryPos, { inr } from './pos.js';
+import { calculateOldGold } from './price-calculator.js';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
 
 Alpine.data('jewelleryPos', jewelleryPos);
+
+// Old gold preview uses the same rules as JewelleryPriceCalculator::calculateOldGold.
+Alpine.data('oldGoldValuation', (rate) => ({
+    gross: 10,
+    stone: 0,
+    purityPct: 91.6,
+    rate,
+    deduction: 2,
+    meltingLoss: 1,
+    inr,
+    get result() {
+        return calculateOldGold({
+            gross_weight: this.gross,
+            stone_weight: this.stone,
+            purity_pct: this.purityPct,
+            deduction_pct: this.deduction,
+            melting_loss_pct: this.meltingLoss,
+            applied_rate: this.rate,
+        });
+    },
+}));
 
 // Behaviour is attached through data attributes instead of inline on* handlers:
 // Blade escaping is undone inside on* attributes, so user data there would execute.

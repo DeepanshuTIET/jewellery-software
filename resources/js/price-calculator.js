@@ -1,5 +1,5 @@
-// Browser copy of app/Services/JewelleryPriceCalculator.php (calculateItem / calculateInvoice).
-// Keep the two in step: tests/fixtures/pos-calc-cases.json is asserted against both.
+// Browser copy of app/Services/JewelleryPriceCalculator.php (calculateItem / calculateInvoice / calculateOldGold).
+// Keep the two in step: the fixtures in tests/fixtures/ are asserted against both.
 
 /** PHP (float) cast: '' / null / NaN / garbage become 0, '12abc' becomes 12. */
 const num = (value) => {
@@ -135,5 +135,32 @@ export function calculateInvoice(items, options = {}) {
         advance_adjusted: round(advanceAdjusted, 2),
         scheme_adjusted: round(schemeAdjusted, 2),
         grand_total: Math.max(0, round(roundedTotal - oldGoldDeduction - advanceAdjusted - schemeAdjusted, 2)),
+    };
+}
+
+export function calculateOldGold(input) {
+    const grossWeight = positive(input.gross_weight);
+    const stoneWeight = positive(input.stone_weight);
+    const netWeight = Math.max(0, grossWeight - stoneWeight);
+
+    const purityPct = Math.min(100, Math.max(0, numOr(input.purity_pct, 91.6)));
+    const deductionPct = Math.min(50, Math.max(0, numOr(input.deduction_pct, 2)));
+    const meltingLossPct = Math.min(25, Math.max(0, numOr(input.melting_loss_pct, 1)));
+
+    const fineGoldWeight = round(netWeight * (purityPct / 100), 3);
+    const effectiveWeight = round(fineGoldWeight * (1 - (deductionPct + meltingLossPct) / 100), 3);
+    const appliedRate = positive(input.applied_rate);
+
+    return {
+        gross_weight: round(grossWeight, 3),
+        stone_weight: round(stoneWeight, 3),
+        net_weight: round(netWeight, 3),
+        purity_pct: purityPct,
+        fine_gold_weight: fineGoldWeight,
+        deduction_pct: deductionPct,
+        melting_loss_pct: meltingLossPct,
+        effective_weight: effectiveWeight,
+        applied_rate: round(appliedRate, 2),
+        valuation_amount: round(effectiveWeight * appliedRate, 2),
     };
 }

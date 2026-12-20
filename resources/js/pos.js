@@ -1,4 +1,4 @@
-import { calculateInvoice, calculateItem } from './pos-calc.js';
+import { calculateInvoice, calculateItem } from './price-calculator.js';
 
 /** Item fields posted to the server, in the shape PosController::store expects. */
 export const ITEM_FIELDS = [
@@ -14,7 +14,7 @@ const VERIFY_DELAY_MS = 300;
 export const inr = (value) => Number(value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
 /**
- * POS cart. Totals are calculated locally on every keystroke (pos-calc.js mirrors the
+ * POS cart. Totals are calculated locally on every keystroke (price-calculator.js mirrors the
  * server), then confirmed by /pos/calculate. The server figure is shown whenever it is
  * available because it is the one that gets invoiced.
  */
