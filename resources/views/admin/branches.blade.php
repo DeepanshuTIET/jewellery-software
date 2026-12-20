@@ -36,7 +36,7 @@
                             @if($b->is_head_office)
                                 <span class="px-2 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-800 font-bold">HEAD OFFICE</span>
                             @else
-                                <form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Delete branch {{ $b->name }}?');">
+                                <form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" data-confirm="Delete branch {{ $b->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-[11px] text-rose-600 hover:underline">Delete</button>

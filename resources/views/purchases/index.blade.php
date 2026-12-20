@@ -84,7 +84,7 @@
                                 @else
                                     <span class="text-emerald-700 font-semibold text-[11px]">Paid</span>
                                 @endif
-                                <form action="{{ route('purchases.destroy', $pi) }}" method="POST" class="inline" onsubmit="return confirm('Delete purchase bill {{ $pi->bill_no }}?');">
+                                <form action="{{ route('purchases.destroy', $pi) }}" method="POST" class="inline" data-confirm="Delete purchase bill {{ $pi->bill_no }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>
@@ -110,7 +110,7 @@
                             <td class="px-2 py-2 text-right">₹{{ number_format($s->purchase_invoices_sum_total_amount ?? 0, 0) }}</td>
                             <td class="px-2 py-2 text-right text-rose-600 font-semibold">₹{{ number_format(($s->purchase_invoices_sum_total_amount ?? 0) - ($s->purchase_invoices_sum_paid_amount ?? 0), 0) }}</td>
                             <td class="px-2 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('suppliers.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('Delete supplier {{ $s->name }}?');">
+                                <form action="{{ route('suppliers.destroy', $s) }}" method="POST" class="inline" data-confirm="Delete supplier {{ $s->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-[11px] text-rose-600 hover:underline">Delete</button>

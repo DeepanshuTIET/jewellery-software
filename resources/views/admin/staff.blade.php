@@ -63,7 +63,7 @@
                         <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($u->monthly_target, 0) }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap">
                             @if(auth()->id() !== $u->id)
-                                <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Delete employee {{ $u->name }}?');">
+                                <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" data-confirm="Delete employee {{ $u->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-rose-600 hover:underline">Delete</button>

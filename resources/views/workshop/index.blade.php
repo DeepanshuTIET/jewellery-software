@@ -100,7 +100,7 @@
                                 </select>
                                 <button class="bg-slate-800 text-white px-2 py-1 rounded">Update</button>
                             </form>
-                            <form action="{{ route('workshop.mfg.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Delete manufacturing order {{ $m->job_no }}?');">
+                            <form action="{{ route('workshop.mfg.destroy', $m) }}" method="POST" class="inline" data-confirm="Delete manufacturing order {{ $m->job_no }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>
@@ -129,7 +129,7 @@
                                 </select>
                                 <button class="bg-slate-800 text-white px-2 py-1 rounded">Save</button>
                             </form>
-                            <form action="{{ route('workshop.custom.destroy', $co) }}" method="POST" class="inline" onsubmit="return confirm('Delete custom order {{ $co->order_no }}?');">
+                            <form action="{{ route('workshop.custom.destroy', $co) }}" method="POST" class="inline" data-confirm="Delete custom order {{ $co->order_no }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>
@@ -158,7 +158,7 @@
                                 </select>
                                 <button class="bg-slate-800 text-white px-2 py-1 rounded">Save</button>
                             </form>
-                            <form action="{{ route('workshop.repair.destroy', $rj) }}" method="POST" class="inline" onsubmit="return confirm('Delete repair job {{ $rj->job_no }}?');">
+                            <form action="{{ route('workshop.repair.destroy', $rj) }}" method="POST" class="inline" data-confirm="Delete repair job {{ $rj->job_no }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>

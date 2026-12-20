@@ -117,7 +117,7 @@
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
                                 @endif
-                                <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Delete old gold purchase {{ $p->receipt_no }}?');">
+                                <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" data-confirm="Delete old gold purchase {{ $p->receipt_no }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>

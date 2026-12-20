@@ -6,7 +6,7 @@
 <div class="space-y-4">
     <div class="no-print flex items-center justify-between">
         <p class="text-sm text-slate-600">Bulk jewellery hang-tags with Item Code, Barcode, Purity, Gross/Net Weight, and HUID.</p>
-        <button onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">🖨️ Print All Tags</button>
+        <button type="button" data-print class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">🖨️ Print All Tags</button>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

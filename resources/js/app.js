@@ -4,4 +4,45 @@ import Chart from 'chart.js/auto';
 window.Alpine = Alpine;
 window.Chart = Chart;
 
+// Behaviour is attached through data attributes instead of inline on* handlers:
+// Blade escaping is undone inside on* attributes, so user data there would execute.
+
+// Capture phase so a cancelled confirm stops the submit before Alpine @submit handlers run.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}, true);
+
+// Double-submit guard. Deferred so the submitter is still enabled while the browser
+// builds the form data.
+document.addEventListener('submit', (event) => {
+    if (event.defaultPrevented) return;
+    const form = event.target;
+    form.setAttribute('aria-busy', 'true');
+    setTimeout(() => {
+        form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')
+            .forEach((button) => { button.disabled = true; });
+    });
+});
+
+// Pages restored from the back/forward cache keep the disabled state; undo it.
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll('form[aria-busy="true"]').forEach((form) => {
+        form.removeAttribute('aria-busy');
+        form.querySelectorAll('button, input[type="submit"]').forEach((button) => { button.disabled = false; });
+    });
+});
+
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-print]')) window.print();
+});
+
+document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
+});
+
 Alpine.start();

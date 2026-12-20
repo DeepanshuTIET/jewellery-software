@@ -99,7 +99,7 @@
                                 <td class="px-2 py-2">{{ $v->narration }}</td>
                                 <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($v->amount, 2) }}</td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" onsubmit="return confirm('Delete voucher {{ $v->voucher_no }}?');">
+                                    <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-600 hover:underline">Delete</button>
@@ -121,7 +121,7 @@
                                 <td class="px-2 py-2">{{ $e->description }}</td>
                                 <td class="px-2 py-2 text-right font-semibold text-rose-600">₹{{ number_format($e->amount, 2) }}</td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" onsubmit="return confirm('Delete expense {{ $e->category }}?');">
+                                    <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" data-confirm="Delete expense {{ $e->category }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-600 hover:underline">Delete</button>

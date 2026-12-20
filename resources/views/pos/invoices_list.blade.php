@@ -43,7 +43,7 @@
                                         <button class="text-xs text-rose-600 hover:underline">Cancel</button>
                                     </form>
                                 @endif
-                                <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" onsubmit="return confirm('Delete invoice {{ $inv->invoice_no }}? This will restore stock.');">
+                                <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" data-confirm="Delete invoice {{ $inv->invoice_no }}? This will restore stock.">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
@@ -102,7 +102,7 @@
                         </div>
                         <div class="text-right flex items-center gap-2">
                             <span class="font-semibold">₹{{ number_format($ret->refund_amount, 0) }}</span>
-                            <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" onsubmit="return confirm('Delete return record {{ $ret->return_no }}?');">
+                            <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" data-confirm="Delete return record {{ $ret->return_no }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-[11px] text-rose-600 hover:underline">Delete</button>

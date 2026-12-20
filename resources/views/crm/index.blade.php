@@ -215,7 +215,7 @@
                                 <div class="font-semibold text-slate-800">{{ $camp->title }}</div>
                                 <div class="text-[11px] text-slate-500 uppercase">{{ $camp->channel }} · Sent to {{ $camp->sent_count }} · {{ ucfirst(str_replace('_', ' ', $camp->occasion)) }}</div>
                             </div>
-                            <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" onsubmit="return confirm('Delete campaign {{ $camp->title }}?');">
+                            <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" data-confirm="Delete campaign {{ $camp->title }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-[11px] text-rose-600 hover:underline ml-2">Delete</button>
@@ -264,7 +264,7 @@
                             <td class="px-3 py-2 text-right font-semibold text-emerald-700">{{ $c->loyalty_points }} pts</td>
                             <td class="px-3 py-2 text-right text-rose-600">₹{{ number_format($c->outstanding_balance, 0) }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" onsubmit="return confirm('Delete customer {{ $c->name }}?');">
+                                <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" data-confirm="Delete customer {{ $c->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-600 hover:underline">Delete</button>
