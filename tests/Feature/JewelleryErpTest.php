@@ -440,7 +440,7 @@ class JewelleryErpTest extends TestCase
             'purity' => '22K',
             'estimated_weight' => 30.0,
             'estimated_amount' => 240000,
-            'status' => 'in_production',
+            'status' => 'pending_approval',
         ]);
         $this->delete(route('workshop.custom.destroy', $custom))->assertRedirect();
         $this->assertDatabaseMissing('custom_orders', ['id' => $custom->id]);
