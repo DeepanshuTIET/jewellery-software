@@ -63,41 +63,41 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <x-select id="campaign-channel" label="Channel" name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                            <option value="whatsapp">💬 WhatsApp</option>
-                            <option value="sms">📱 SMS</option>
-                            <option value="email">✉️ Email</option>
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="sms">SMS</option>
+                            <option value="email">Email</option>
                     </x-select>
                     <x-select id="campaign-occasion" label="Occasion / event" name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                            <option value="birthday">🎂 Birthday</option>
-                            <option value="anniversary">💍 Anniversary</option>
-                            <option value="akshaya_tritiya">🪔 Akshaya Tritiya</option>
-                            <option value="dhanteras">🪙 Dhanteras</option>
-                            <option value="diwali">✨ Diwali</option>
-                            <option value="collection">💎 New Collection</option>
-                            <option value="loyalty">🎁 Loyalty Rewards</option>
+                            <option value="birthday">Birthday</option>
+                            <option value="anniversary">Anniversary</option>
+                            <option value="akshaya_tritiya">Akshaya Tritiya</option>
+                            <option value="dhanteras">Dhanteras</option>
+                            <option value="diwali">Diwali</option>
+                            <option value="collection">New Collection</option>
+                            <option value="loyalty">Loyalty Rewards</option>
                     </x-select>
                 </div>
 
                 <x-select id="campaign-target" label="Audience" name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
-                        <optgroup label="🎂 Birthday Timing Windows">
-                            <option value="birthday_today">🎂 Birthday Today (1 Day)</option>
-                            <option value="birthday_7days">🎂 Birthday in Next 7 Days</option>
-                            <option value="birthday_15days">🎂 Birthday in Next 15 Days</option>
-                            <option value="birthday_30days">🎂 Birthday in Next 1 Month (30 Days)</option>
-                            <option value="birthday_month">🎂 All Birthdays This Month</option>
+                        <optgroup label="Birthday Timing Windows">
+                            <option value="birthday_today">Birthday Today (1 Day)</option>
+                            <option value="birthday_7days">Birthday in Next 7 Days</option>
+                            <option value="birthday_15days">Birthday in Next 15 Days</option>
+                            <option value="birthday_30days">Birthday in Next 1 Month (30 Days)</option>
+                            <option value="birthday_month">All Birthdays This Month</option>
                         </optgroup>
-                        <optgroup label="💍 Anniversary Timing Windows">
-                            <option value="anniversary_today">💍 Anniversary Today (1 Day)</option>
-                            <option value="anniversary_7days">💍 Anniversary in Next 7 Days</option>
-                            <option value="anniversary_15days">💍 Anniversary in Next 15 Days</option>
-                            <option value="anniversary_30days">💍 Anniversary in Next 1 Month (30 Days)</option>
-                            <option value="anniversary_month">💍 All Anniversaries This Month</option>
+                        <optgroup label="Anniversary Timing Windows">
+                            <option value="anniversary_today">Anniversary Today (1 Day)</option>
+                            <option value="anniversary_7days">Anniversary in Next 7 Days</option>
+                            <option value="anniversary_15days">Anniversary in Next 15 Days</option>
+                            <option value="anniversary_30days">Anniversary in Next 1 Month (30 Days)</option>
+                            <option value="anniversary_month">All Anniversaries This Month</option>
                         </optgroup>
-                        <optgroup label="👥 Customer Loyalty Tiers">
-                            <option value="all">👥 All Customers</option>
+                        <optgroup label="Customer Loyalty Tiers">
+                            <option value="all">All Customers</option>
                             <option value="vip">⭐ VIP Tier Customers</option>
-                            <option value="gold">🥇 Gold Tier Customers</option>
-                            <option value="silver">🥈 Silver Tier Customers</option>
+                            <option value="gold">Gold Tier Customers</option>
+                            <option value="silver">Silver Tier Customers</option>
                         </optgroup>
                 </x-select>
 
@@ -107,7 +107,7 @@
                 </div>
 
                 <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">
-                    🚀 Dispatch Campaign
+                    Dispatch Campaign
                 </button>
             </form>
         </div>
@@ -116,7 +116,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
-                    <h3 class="text-sm font-bold text-slate-900">🎂 Birthdays & 💍 Anniversaries</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Birthdays & Anniversaries</h3>
                     <span class="text-[11px] font-semibold text-slate-500">{{ $upcomingEvents->count() }} upcoming</span>
                 </div>
 
@@ -143,9 +143,9 @@
                 <div class="flex gap-2 text-xs mb-3 border-b border-slate-100 pb-2">
                     <a href="{{ route('crm.index', ['window' => $window, 'event_type' => 'all']) }}" class="{{ $eventType === 'all' ? 'text-amber-700 font-bold underline' : 'text-slate-500 hover:underline' }}">All ({{ $upcomingEvents->count() }})</a>
                     <span class="text-slate-300">|</span>
-                    <a href="{{ route('crm.index', ['window' => $window, 'event_type' => 'birthday']) }}" class="{{ $eventType === 'birthday' ? 'text-amber-700 font-bold underline' : 'text-slate-500 hover:underline' }}">🎂 Birthdays</a>
+                    <a href="{{ route('crm.index', ['window' => $window, 'event_type' => 'birthday']) }}" class="{{ $eventType === 'birthday' ? 'text-amber-700 font-bold underline' : 'text-slate-500 hover:underline' }}">Birthdays</a>
                     <span class="text-slate-300">|</span>
-                    <a href="{{ route('crm.index', ['window' => $window, 'event_type' => 'anniversary']) }}" class="{{ $eventType === 'anniversary' ? 'text-amber-700 font-bold underline' : 'text-slate-500 hover:underline' }}">💍 Anniversaries</a>
+                    <a href="{{ route('crm.index', ['window' => $window, 'event_type' => 'anniversary']) }}" class="{{ $eventType === 'anniversary' ? 'text-amber-700 font-bold underline' : 'text-slate-500 hover:underline' }}">Anniversaries</a>
                 </div>
 
                 <!-- Upcoming Customers List -->
@@ -170,7 +170,7 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1 shadow-xs" title="Open WhatsApp Chat with pre-filled greeting">
-                                    <span>💬</span> WhatsApp
+                                    WhatsApp
                                 </a>
                                 <form action="{{ route('crm.campaigns.direct') }}" method="POST" class="inline">
                                     @csrf
@@ -192,7 +192,7 @@
 
             <!-- Recent Campaigns -->
             <div class="pt-3 border-t border-slate-100">
-                <h3 class="text-sm font-semibold text-slate-800 mb-2">📣 Recent Dispatched Campaigns</h3>
+                <h3 class="text-sm font-semibold text-slate-800 mb-2">Recent Dispatched Campaigns</h3>
                 <div class="space-y-1.5">
                     @forelse($campaigns as $camp)
                         <div class="text-xs py-1.5 px-2 rounded border border-slate-100 bg-slate-50/50 flex justify-between items-center">

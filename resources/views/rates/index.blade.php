@@ -13,7 +13,7 @@
         <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-center gap-2">
             @csrf
             <div class="flex items-center bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs shadow-xs">
-                <label for="sync-city" class="text-slate-500 mr-1.5"><span aria-hidden="true">📍</span> Market hub:</label>
+                <label for="sync-city" class="text-slate-500 mr-1.5">Market hub:</label>
                 <select id="sync-city" name="city" class="bg-transparent font-semibold text-slate-800 focus:outline-none">
                     @foreach($cities as $slug => $cName)
                         <option value="{{ $slug }}" {{ ($selectedCity ?? 'guwahati') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
@@ -21,7 +21,7 @@
                 </select>
             </div>
             <button type="submit" class="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition">
-                <span>⚡</span> Sync Live Market Rates
+                Sync Live Market Rates
             </button>
         </form>
     </div>

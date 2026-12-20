@@ -17,12 +17,12 @@
         <div class="flex items-center gap-2 text-xs">
             @if($pendingApprovals > 0)
                 <a href="{{ route('admin.security') }}" class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full font-medium">
-                    ⚠ {{ $pendingApprovals }} Pending Approvals
+                    {{ $pendingApprovals }} Pending Approvals
                 </a>
             @endif
             @if($lowConsumables > 0)
                 <a href="{{ route('inventory.index') }}" class="bg-rose-100 text-rose-800 px-3 py-1.5 rounded-full font-medium">
-                    📦 {{ $lowConsumables }} Low Consumables
+                    {{ $lowConsumables }} Low Consumables
                 </a>
             @endif
         </div>
