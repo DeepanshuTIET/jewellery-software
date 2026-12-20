@@ -24,7 +24,7 @@ class Voucher extends Model
 
     protected function casts(): array
     {
-        return ['voucher_date' => 'date'];
+        return ['voucher_date' => 'date', 'balance_applied' => 'boolean'];
     }
 
     public function branch(): BelongsTo

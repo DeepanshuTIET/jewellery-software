@@ -96,6 +96,19 @@ class UpcomingEventsTest extends TestCase
         $this->assertLessThanOrEqual(8, $customerQueries);
     }
 
+    public function test_whatsapp_greeting_link_adds_91_to_indian_mobiles_and_keeps_other_country_codes(): void
+    {
+        $this->travelTo(Carbon::parse('2027-06-10'));
+        Customer::create(['customer_code' => 'C-IN', 'name' => 'Indian Mobile', 'phone' => '9811122334', 'group_tier' => 'standard', 'dob' => '1990-06-10']);
+        Customer::create(['customer_code' => 'C-UK', 'name' => 'UK Mobile', 'phone' => '+442079460958', 'group_tier' => 'standard', 'dob' => '1990-06-10']);
+
+        $this->get(route('crm.index', ['window' => 'today', 'event_type' => 'birthday']))
+            ->assertOk()
+            ->assertSee('https://wa.me/919811122334?text=', false)
+            ->assertSee('https://wa.me/442079460958?text=', false)
+            ->assertDontSee('https://wa.me/9811122334?text=', false);
+    }
+
     public function test_unknown_or_malformed_window_falls_back_to_seven_days(): void
     {
         $this->get('/customers?window=forever&event_type=party')->assertOk();

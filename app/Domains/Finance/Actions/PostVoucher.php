@@ -41,6 +41,7 @@ class PostVoucher
                 'account_id' => $data['account_id'],
                 'contra_account_id' => $contraAccountId,
                 'amount' => $amount,
+                'balance_applied' => $data['type'] !== 'journal',
                 'voucher_date' => $data['voucher_date'],
                 'narration' => $data['narration'],
                 'created_by' => $postedBy->id,

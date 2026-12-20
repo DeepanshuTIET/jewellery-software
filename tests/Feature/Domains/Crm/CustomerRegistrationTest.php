@@ -5,7 +5,10 @@ namespace Tests\Feature\Domains\Crm;
 use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\User;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -80,6 +83,34 @@ class CustomerRegistrationTest extends TestCase
         $this->assertSame(2, Customer::count());
     }
 
+    public function test_backfill_normalises_phones_saved_before_normalisation_so_duplicates_are_caught(): void
+    {
+        $legacyId = DB::table('customers')->insertGetId(['customer_code' => 'CUST-OLD1', 'name' => 'Legacy Customer', 'phone' => '+91 98765 43210', 'group_tier' => 'standard']);
+
+        $this->phoneBackfillMigration()->up();
+
+        $this->assertSame('9876543210', DB::table('customers')->where('id', $legacyId)->value('phone'));
+        $this->post(route('crm.store'), $this->payload(['phone' => '9876543210']))
+            ->assertSessionHasErrors(['phone' => 'A customer with this mobile number already exists.']);
+        $this->assertSame(0, Customer::where('name', 'Meera Iyer')->count());
+    }
+
+    public function test_backfill_leaves_colliding_rows_alone_and_logs_only_a_count(): void
+    {
+        Log::spy();
+        $collidingId = DB::table('customers')->insertGetId(['customer_code' => 'CUST-OLD2', 'name' => 'Same Mobile As Priya', 'phone' => '+91 98201 12233', 'group_tier' => 'standard']);
+
+        $this->phoneBackfillMigration()->up();
+
+        $this->assertSame('+91 98201 12233', DB::table('customers')->where('id', $collidingId)->value('phone'));
+        $this->assertSame(1, Customer::where('phone', '9820112233')->count());
+        Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []): bool {
+            $logged = $message.json_encode($context);
+
+            return ($context['skipped'] ?? null) === 1 && ! str_contains($logged, '9820') && ! str_contains($logged, '98201');
+        });
+    }
+
     public function test_code_generation_steps_past_a_code_that_is_already_taken(): void
     {
         Customer::create(['customer_code' => 'CUST-0004', 'name' => 'Imported', 'phone' => '9000000001', 'group_tier' => 'standard']);
@@ -88,6 +119,11 @@ class CustomerRegistrationTest extends TestCase
 
         $this->assertSame('CUST-0005', Customer::where('name', 'Meera Iyer')->value('customer_code'));
         $this->assertSame(1, ActivityLog::where('module', 'CRM')->where('action', 'create')->count());
+    }
+
+    private function phoneBackfillMigration(): Migration
+    {
+        return require database_path('migrations/2026_12_21_000008_normalise_customer_phones.php');
     }
 
     /**

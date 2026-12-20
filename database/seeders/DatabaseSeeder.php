@@ -546,6 +546,7 @@ class DatabaseSeeder extends Seeder
             'amount' => 77456,
             'voucher_date' => now(),
             'narration' => 'Sales receipt for INV-2026-0001 via UPI',
+            'balance_applied' => true,
             'created_by' => $cashier->id,
         ]);
 

@@ -8,7 +8,9 @@ use App\Models\Branch;
 use App\Models\FinancialAccount;
 use App\Models\User;
 use App\Models\Voucher;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -58,6 +60,7 @@ class VoucherTest extends TestCase
         $voucher = Voucher::latest('id')->firstOrFail();
         $this->assertSame($type, $voucher->type);
         $this->assertSame($withContra ? $this->bank->id : null, $voucher->contra_account_id);
+        $this->assertSame($type !== 'journal', $voucher->balance_applied);
         $this->assertSame(1, ActivityLog::where('action', 'create_voucher')->where('subject_id', $voucher->id)->count());
     }
 
@@ -163,6 +166,71 @@ class VoucherTest extends TestCase
     }
 
     /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function legacyUnappliedVouchers(): array
+    {
+        return [
+            'contra without a second account' => ['contra', false],
+            'contra with a second account' => ['contra', true],
+            'journal' => ['journal', false],
+        ];
+    }
+
+    #[DataProvider('legacyUnappliedVouchers')]
+    public function test_a_legacy_voucher_that_applied_nothing_deletes_without_touching_balances(string $type, bool $withContra): void
+    {
+        $voucher = $this->legacyVoucher($type, $withContra ? $this->bank->id : null, false);
+
+        $this->delete(route('finance.vouchers.destroy', $voucher))->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertModelMissing($voucher);
+        $this->assertEquals(10000, $this->cash->refresh()->balance);
+        $this->assertEquals(50000, $this->bank->refresh()->balance);
+        $this->assertSame(1, ActivityLog::where('action', 'delete_voucher')->count());
+    }
+
+    public function test_an_applied_contra_whose_second_account_was_deleted_is_refused_with_that_reason(): void
+    {
+        $other = FinancialAccount::create(['code' => 'T-OTHER', 'name' => 'Closed Account', 'type' => 'bank', 'balance' => 0]);
+        $this->post(route('finance.vouchers.store'), $this->voucher(['type' => 'contra', 'contra_account_id' => $other->id]))->assertSessionHasNoErrors();
+        $voucher = Voucher::latest('id')->firstOrFail();
+        $other->delete();
+
+        $this->delete(route('finance.vouchers.destroy', $voucher))->assertSessionHasErrors('delete');
+
+        $this->assertStringContainsString('the account it moved money to no longer exists', session('errors')->first('delete'));
+        $this->assertModelExists($voucher);
+        $this->assertEquals(7500, $this->cash->refresh()->balance);
+    }
+
+    public function test_backfill_marks_legacy_receipts_and_payments_applied_and_contras_and_journals_not(): void
+    {
+        $migration = $this->balanceAppliedMigration();
+        $migration->down();
+
+        $ids = [];
+        foreach (['receipt', 'payment', 'contra', 'journal'] as $type) {
+            $ids[$type] = DB::table('vouchers')->insertGetId([
+                'voucher_no' => 'LEG-'.strtoupper($type),
+                'branch_id' => Branch::query()->firstOrFail()->id,
+                'type' => $type,
+                'account_id' => $this->cash->id,
+                'amount' => 100,
+                'voucher_date' => now()->toDateString(),
+                'narration' => 'Legacy',
+            ]);
+        }
+
+        $migration->up();
+
+        $this->assertTrue(Voucher::findOrFail($ids['receipt'])->balance_applied);
+        $this->assertTrue(Voucher::findOrFail($ids['payment'])->balance_applied);
+        $this->assertFalse(Voucher::findOrFail($ids['contra'])->balance_applied);
+        $this->assertFalse(Voucher::findOrFail($ids['journal'])->balance_applied);
+    }
+
+    /**
      * @param  array<string, string|int>  $overrides
      * @return array<string, string|int>
      */
@@ -176,5 +244,25 @@ class VoucherTest extends TestCase
             'voucher_date' => now()->toDateString(),
             'narration' => 'Test voucher',
         ];
+    }
+
+    private function legacyVoucher(string $type, ?int $contraAccountId, bool $balanceApplied): Voucher
+    {
+        return Voucher::create([
+            'voucher_no' => 'VCH-LEGACY-'.strtoupper($type),
+            'branch_id' => Branch::query()->firstOrFail()->id,
+            'type' => $type,
+            'account_id' => $this->cash->id,
+            'contra_account_id' => $contraAccountId,
+            'amount' => 2500,
+            'voucher_date' => now()->toDateString(),
+            'narration' => 'Posted before balances were tracked',
+            'balance_applied' => $balanceApplied,
+        ]);
+    }
+
+    private function balanceAppliedMigration(): Migration
+    {
+        return require database_path('migrations/2026_12_21_000009_add_balance_applied_to_vouchers.php');
     }
 }

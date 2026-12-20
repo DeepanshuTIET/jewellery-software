@@ -114,7 +114,7 @@
                                     <td class="px-2 py-2 text-right font-semibold">@inr($v->amount, 2)</td>
                                     <td class="px-2 py-2 text-right whitespace-nowrap">
                                         @can('manage', 'accounts')
-                                            <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }} and reverse its balance change?">
+                                            <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="{{ $v->balance_applied ? "Delete voucher {$v->voucher_no} and reverse its balance change?" : "Delete voucher {$v->voucher_no}? It changed no balances." }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-rose-600 hover:underline">Delete</button>

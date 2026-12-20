@@ -84,7 +84,9 @@ class CampaignLogTest extends TestCase
             ->assertOk()
             ->assertSee('Recent Logged Campaigns')
             ->assertSee('Logged for 148')
-            ->assertDontSee('Sent to 148');
+            ->assertDontSee('Sent to 148')
+            ->assertSee('Log Campaign')
+            ->assertDontSee('Dispatch Campaign');
     }
 
     public function test_campaign_delete_needs_manage_permission_when_enforced(): void

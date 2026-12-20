@@ -108,7 +108,7 @@
                 </div>
 
                 <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">
-                    Dispatch Campaign
+                    Log Campaign
                 </button>
             </form>
         </div>
@@ -155,7 +155,8 @@
                         @php
                             $c = $evt['customer'];
                             $greetingText = "Dear {$c->name}, {$businessName} wishes you a very Happy {$evt['event_name']}! Celebrate with an exclusive 15% discount on jewellery making charges this week. Visit us today!";
-                            $waUrl = "https://wa.me/" . preg_replace('/[^0-9]/', '', $c->phone) . "?text=" . urlencode($greetingText);
+                            $waDigits = preg_replace('/[^0-9]/', '', $c->phone);
+                            $waUrl = 'https://wa.me/' . (strlen($waDigits) === 10 ? '91' . $waDigits : $waDigits) . '?text=' . urlencode($greetingText);
                         @endphp
                         <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div>
