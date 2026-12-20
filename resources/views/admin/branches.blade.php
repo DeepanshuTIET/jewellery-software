@@ -8,18 +8,18 @@
         <h2 class="text-base font-semibold text-slate-800 mb-3">Register New Showroom</h2>
         <form action="{{ route('admin.branches.store') }}" method="POST" class="space-y-2.5 text-xs">
             @csrf
-            <input type="text" name="name" required placeholder="Showroom Name" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <x-input id="branch-name" label="Showroom name" type="text" name="name" required class="border border-slate-300 rounded-lg px-3 py-2" />
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="code" required placeholder="Code (e.g. DEL-CP)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                <input type="text" name="phone" placeholder="Phone" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                <x-input id="branch-code" label="Code" type="text" name="code" required placeholder="e.g. DEL-CP" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                <x-input id="branch-phone" label="Phone" type="tel" name="phone" class="border border-slate-300 rounded-lg px-2.5 py-2" />
             </div>
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="city" placeholder="City" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                <input type="text" name="state" value="Maharashtra" placeholder="State" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                <x-input id="branch-city" label="City" type="text" name="city" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                <x-input id="branch-state" label="State" type="text" name="state" value="Maharashtra" class="border border-slate-300 rounded-lg px-2.5 py-2" />
             </div>
-            <input type="text" name="gstin" placeholder="Branch GSTIN" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-            <textarea name="address" rows="2" placeholder="Address..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-            <button class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Add Branch</button>
+            <x-input id="branch-gstin" label="GSTIN" type="text" name="gstin" class="border border-slate-300 rounded-lg px-3 py-2" />
+            <x-textarea id="branch-address" label="Address" name="address" rows="2" class="border border-slate-300 rounded-lg px-3 py-2"></x-textarea>
+            <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Add Branch</button>
         </form>
     </div>
 
@@ -39,7 +39,7 @@
                                 <form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" data-confirm="Delete branch {{ $b->name }}?">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-[11px] text-rose-600 hover:underline">Delete</button>
+                                    <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete</button>
                                 </form>
                             @endif
                         </div>

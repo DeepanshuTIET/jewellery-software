@@ -9,60 +9,36 @@
         <form action="{{ route('old_gold.store') }}" method="POST" class="space-y-2.5 text-xs">
             @csrf
             <div class="grid grid-cols-2 gap-2">
-                <select name="branch_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                <x-select id="old-gold-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
                     @foreach($branches as $b)
                         <option value="{{ $b->id }}">{{ $b->name }}</option>
                     @endforeach
-                </select>
-                <select name="customer_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                </x-select>
+                <x-select id="old-gold-customer" label="Customer" name="customer_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
                     <option value="">Walk-in Customer</option>
                     @foreach($customers as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
+                </x-select>
             </div>
-            <input type="text" name="item_description" required placeholder="Item description (e.g. Old 22K Bangles)" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <x-input id="old-gold-description" label="Item description" name="item_description" required placeholder="e.g. Old 22K bangles" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
             <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="text-slate-500">Gross Wt (g)</label>
-                    <input type="number" step="0.001" name="gross_weight" x-model.number="gross" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
-                </div>
-                <div>
-                    <label class="text-slate-500">Stone Wt (g)</label>
-                    <input type="number" step="0.001" name="stone_weight" x-model.number="stone" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
-                </div>
+                <x-input id="old-gold-gross" label="Gross wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="gross_weight" x-model.number="gross" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
+                <x-input id="old-gold-stone" label="Stone wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="stone_weight" x-model.number="stone" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="text-slate-500">Tested Purity</label>
-                    <input type="text" name="tested_purity" value="22K" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                </div>
-                <div>
-                    <label class="text-slate-500">Purity %</label>
-                    <input type="number" step="0.01" name="purity_pct" x-model.number="purityPct" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                </div>
-                <div>
-                    <label class="text-slate-500">24K Rate</label>
-                    <input type="number" step="0.01" name="applied_rate" x-model.number="rate" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                </div>
+                <x-input id="old-gold-tested-purity" label="Tested purity" name="tested_purity" value="22K" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-purity-pct" label="Purity %" type="number" min="0" step="0.01" inputmode="decimal" name="purity_pct" x-model.number="purityPct" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-rate" label="24K rate ₹/g" type="number" min="0" step="0.01" inputmode="decimal" name="applied_rate" x-model.number="rate" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="text-slate-500">Deduction %</label>
-                    <input type="number" step="0.1" name="deduction_pct" x-model.number="ded" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                </div>
-                <div>
-                    <label class="text-slate-500">Melting Loss %</label>
-                    <input type="number" step="0.1" name="melting_loss_pct" x-model.number="melt" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                </div>
-                <div>
-                    <label class="text-slate-500">Settlement</label>
-                    <select name="settlement_type" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                        <option value="exchange">Exchange</option>
-                        <option value="cash">Cash</option>
-                        <option value="bank">Bank</option>
-                    </select>
-                </div>
+                <x-input id="old-gold-deduction" label="Deduction %" type="number" min="0" step="0.1" inputmode="decimal" name="deduction_pct" x-model.number="ded" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="old-gold-melting-loss" label="Melting loss %" type="number" min="0" step="0.1" inputmode="decimal" name="melting_loss_pct" x-model.number="melt" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-select id="old-gold-settlement" label="Settlement" name="settlement_type" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
+                    <option value="exchange">Exchange</option>
+                    <option value="cash">Cash</option>
+                    <option value="bank">Bank</option>
+                </x-select>
             </div>
 
             <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
@@ -78,7 +54,7 @@
                 <input type="checkbox" name="customer_declaration" value="1" checked required>
                 Customer ownership consent & KYC declaration obtained
             </label>
-            <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Generate Old Gold Receipt</button>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Generate Old Gold Receipt</button>
         </form>
     </div>
 
@@ -111,8 +87,8 @@
                                 @if($p->status !== 'refinery_transferred')
                                     <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1">
                                         @csrf
-                                        <input type="text" name="refinery_name" value="MMTC-PAMP" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
-                                        <button class="bg-slate-800 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
+                                        <input type="text" name="refinery_name" value="MMTC-PAMP" aria-label="Refinery for {{ $p->receipt_no }}" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
+                                        <button type="submit" class="bg-slate-800 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
                                     </form>
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
@@ -120,7 +96,7 @@
                                 <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" data-confirm="Delete old gold purchase {{ $p->receipt_no }}?">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>
+                                    <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-1.5">Delete</button>
                                 </form>
                             </td>
                         </tr>

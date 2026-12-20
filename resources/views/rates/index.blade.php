@@ -13,8 +13,8 @@
         <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-center gap-2">
             @csrf
             <div class="flex items-center bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs shadow-xs">
-                <span class="text-slate-500 mr-1.5">📍 Market Hub:</span>
-                <select name="city" class="bg-transparent font-semibold text-slate-800 focus:outline-none">
+                <label for="sync-city" class="text-slate-500 mr-1.5"><span aria-hidden="true">📍</span> Market hub:</label>
+                <select id="sync-city" name="city" class="bg-transparent font-semibold text-slate-800 focus:outline-none">
                     @foreach($cities as $slug => $cName)
                         <option value="{{ $slug }}" {{ ($selectedCity ?? 'guwahati') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
                     @endforeach
@@ -43,55 +43,37 @@
             <h2 class="text-base font-semibold text-slate-800 mb-4">Publish / Update Metal Rate</h2>
             <form action="{{ route('rates.store') }}" method="POST" class="space-y-3">
                 @csrf
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Branch (leave blank for all branches)</label>
-                    <select name="branch_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                        <option value="">All Branches (Global Rate)</option>
-                        @foreach($branches as $b)
-                            <option value="{{ $b->id }}">{{ $b->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-select id="rate-branch" label="Branch" name="branch_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">All Branches (Global Rate)</option>
+                    @foreach($branches as $b)
+                        <option value="{{ $b->id }}">{{ $b->name }}</option>
+                    @endforeach
+                </x-select>
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Metal Type</label>
-                        <select name="metal_type" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="Gold">Gold</option>
-                            <option value="Silver">Silver</option>
-                            <option value="Platinum">Platinum</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Purity</label>
-                        <select name="purity" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="24K">24K</option>
-                            <option value="22K">22K</option>
-                            <option value="20K">20K</option>
-                            <option value="18K">18K</option>
-                            <option value="14K">14K</option>
-                            <option value="9K">9K</option>
-                            <option value="999">999 (Fine Silver)</option>
-                            <option value="925">925 (Sterling)</option>
-                            <option value="950">950 (Platinum)</option>
-                        </select>
-                    </div>
+                    <x-select id="rate-metal" label="Metal type" name="metal_type" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="Gold">Gold</option>
+                        <option value="Silver">Silver</option>
+                        <option value="Platinum">Platinum</option>
+                    </x-select>
+                    <x-select id="rate-purity" label="Purity" name="purity" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="24K">24K</option>
+                        <option value="22K">22K</option>
+                        <option value="20K">20K</option>
+                        <option value="18K">18K</option>
+                        <option value="14K">14K</option>
+                        <option value="9K">9K</option>
+                        <option value="999">999 (Fine Silver)</option>
+                        <option value="925">925 (Sterling)</option>
+                        <option value="950">950 (Platinum)</option>
+                    </x-select>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Rate per Gram (₹)</label>
-                    <input type="number" step="0.01" name="rate_per_gram" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="7850.00">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Effective Date & Time</label>
-                    <input type="datetime-local" name="effective_at" value="{{ now()->format('Y-m-d\TH:i') }}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                </div>
+                <x-input id="rate-per-gram" label="Rate per gram (₹)" type="number" min="0" step="0.01" inputmode="decimal" name="rate_per_gram" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="7850.00" />
+                <x-input id="rate-effective-at" label="Effective date & time" type="datetime-local" name="effective_at" value="{{ now()->format('Y-m-d\TH:i') }}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
                 <label class="flex items-center gap-2 text-xs text-slate-700 pt-1">
                     <input type="checkbox" name="auto_calculate_purities" value="1" checked class="rounded text-amber-600">
                     Auto-calculate 22K, 20K, 18K, 14K, 9K when entering 24K Gold
                 </label>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
-                    <input type="text" name="notes" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Morning IBJA opening rate">
-                </div>
+                <x-input id="rate-notes" label="Notes" name="notes" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Morning IBJA opening rate" />
                 <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg text-sm">Publish Rate</button>
             </form>
 
@@ -135,7 +117,7 @@
                                     @if($r->status === 'pending')
                                         <form action="{{ route('rates.approve', $r) }}" method="POST" class="inline">
                                             @csrf
-                                            <button class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded hover:bg-emerald-700">Approve</button>
+                                            <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded hover:bg-emerald-700">Approve</button>
                                         </form>
                                     @endif
                                     <form action="{{ route('rates.destroy', $r) }}" method="POST" class="inline" data-confirm="Delete this rate entry ({{ $r->metal_type }} {{ $r->purity }} @ ₹{{ $r->rate_per_gram }})?">

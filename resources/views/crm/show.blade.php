@@ -25,14 +25,14 @@
             @csrf
             <div class="font-semibold text-slate-700">Adjust / Redeem Loyalty Points</div>
             <div class="grid grid-cols-2 gap-2">
-                <select name="type" class="border border-slate-300 rounded-lg px-2 py-1.5">
+                <x-select id="loyalty-type" label="Action" name="type" class="border border-slate-300 rounded-lg px-2 py-1.5">
                     <option value="earn">Add Points</option>
                     <option value="redeem">Redeem Points</option>
-                </select>
-                <input type="number" name="points" min="1" required placeholder="Points" class="border border-slate-300 rounded-lg px-2 py-1.5">
+                </x-select>
+                <x-input id="loyalty-points" label="Points" type="number" name="points" min="1" required class="border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
-            <input type="text" name="description" required placeholder="Reason / Reference" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
-            <button class="w-full bg-slate-900 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
+            <x-input id="loyalty-description" label="Reason / reference" name="description" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <button type="submit" class="w-full bg-slate-900 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
         </form>
     </div>
 

@@ -10,41 +10,42 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">Register Unique Jewellery Piece</h2>
             <form action="{{ route('inventory.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <select name="product_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <input type="hidden" name="_form" value="inventory.store">
+                <x-select scope="inventory.store" id="item-product" label="Product" name="product_id" required class="border border-slate-300 rounded-lg px-3 py-2">
                     @foreach($products as $p)
                         <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->purity }} {{ $p->metal_type }})</option>
                     @endforeach
-                </select>
+                </x-select>
                 <div class="grid grid-cols-2 gap-2">
-                    <select name="branch_id" required class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-select scope="inventory.store" id="item-branch" label="Branch" name="branch_id" required class="border border-slate-300 rounded-lg px-2.5 py-2">
                         @foreach($branches as $b)
                             <option value="{{ $b->id }}">{{ $b->name }}</option>
                         @endforeach
-                    </select>
-                    <select name="counter_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                        <option value="">Counter (optional)</option>
+                    </x-select>
+                    <x-select scope="inventory.store" id="item-counter" label="Counter" name="counter_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                        <option value="">None</option>
                         @foreach($counters as $c)
                             <option value="{{ $c->id }}">{{ $c->name }}</option>
                         @endforeach
-                    </select>
+                    </x-select>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" step="0.001" name="gross_weight" required placeholder="Gross Wt (g)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="number" step="0.001" name="stone_weight" value="0" placeholder="Stone Wt (g)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="number" step="0.001" name="diamond_weight" value="0" placeholder="Dia (ct)" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input scope="inventory.store" id="item-gross" label="Gross wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="gross_weight" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input scope="inventory.store" id="item-stone-weight" label="Stone wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="stone_weight" value="0" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input scope="inventory.store" id="item-diamond-weight" label="Diamond (ct)" type="number" min="0" step="0.001" inputmode="decimal" name="diamond_weight" value="0" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <select name="purity" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-select scope="inventory.store" id="item-purity" label="Purity" name="purity" class="border border-slate-300 rounded-lg px-2.5 py-2">
                         <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
-                    </select>
-                    <input type="text" name="huid" placeholder="HUID (6-char)" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    </x-select>
+                    <x-input scope="inventory.store" id="item-huid" label="HUID" name="huid" placeholder="6 characters" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" step="1" name="purchase_cost" value="0" placeholder="Cost ₹" class="border border-slate-300 rounded-lg px-2 py-2">
-                    <input type="number" step="1" name="stone_charge" value="0" placeholder="Stone ₹" class="border border-slate-300 rounded-lg px-2 py-2">
-                    <input type="number" step="1" name="diamond_charge" value="0" placeholder="Diamond ₹" class="border border-slate-300 rounded-lg px-2 py-2">
+                    <x-input scope="inventory.store" id="item-cost" label="Cost ₹" type="number" min="0" step="1" inputmode="decimal" name="purchase_cost" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="inventory.store" id="item-stone-charge" label="Stone ₹" type="number" min="0" step="1" inputmode="decimal" name="stone_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="inventory.store" id="item-diamond-charge" label="Diamond ₹" type="number" min="0" step="1" inputmode="decimal" name="diamond_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Register Piece & Generate Barcode</button>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Register piece & generate barcode</button>
             </form>
         </div>
 
@@ -53,34 +54,37 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">Inter-Branch / Counter Transfer</h2>
             <form action="{{ route('inventory.transfer') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <select name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <input type="hidden" name="_form" value="inventory.transfer">
+                <x-select scope="inventory.transfer" id="transfer-item" label="Piece" name="inventory_item_id" required class="border border-slate-300 rounded-lg px-3 py-2">
                     @foreach($items->where('status', 'available') as $it)
                         <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->product->name ?? '' }} ({{ $it->branch->code ?? '' }})</option>
                     @endforeach
-                </select>
-                <select name="to_branch_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </x-select>
+                <x-select scope="inventory.transfer" id="transfer-branch" label="To branch" name="to_branch_id" required class="border border-slate-300 rounded-lg px-3 py-2">
                     @foreach($branches as $b)
-                        <option value="{{ $b->id }}">To Branch: {{ $b->name }}</option>
+                        <option value="{{ $b->id }}">{{ $b->name }}</option>
                     @endforeach
-                </select>
-                <select name="to_counter_id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    <option value="">To Counter (optional)</option>
+                </x-select>
+                <x-select scope="inventory.transfer" id="transfer-counter" label="To counter" name="to_counter_id" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <option value="">None</option>
                     @foreach($counters as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
-                <input type="text" name="notes" placeholder="Transfer notes..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <button class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg">Transfer Item</button>
+                </x-select>
+                <x-input scope="inventory.transfer" id="transfer-notes" label="Notes" name="notes" class="border border-slate-300 rounded-lg px-3 py-2" />
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg">Transfer item</button>
             </form>
 
             <h3 class="text-xs font-semibold text-slate-600 uppercase mt-5 mb-2">Consumable Reorder Alerts</h3>
             <div class="space-y-1.5 text-xs">
-                @foreach($consumables as $con)
+                @forelse($consumables as $con)
                     <div class="flex justify-between {{ $con->quantity <= $con->reorder_level ? 'text-rose-600 font-semibold' : 'text-slate-600' }}">
                         <span>{{ $con->name }}</span>
                         <span>{{ $con->quantity }} {{ $con->unit }} (Min: {{ $con->reorder_level }})</span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="text-slate-500">No consumables tracked yet.</p>
+                @endforelse
             </div>
         </div>
 
@@ -89,21 +93,22 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">Stock Adjustment & Audit</h2>
             <form action="{{ route('inventory.adjust') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <select name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <input type="hidden" name="_form" value="inventory.adjust">
+                <x-select scope="inventory.adjust" id="adjust-item" label="Piece" name="inventory_item_id" required class="border border-slate-300 rounded-lg px-3 py-2">
                     @foreach($items as $it)
                         <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->net_weight }}g ({{ $it->status }})</option>
                     @endforeach
-                </select>
-                <select name="type" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    <option value="verification">Physical Stock Verification</option>
-                    <option value="weight_correction">Weight Correction</option>
-                    <option value="damaged">Mark Damaged</option>
-                    <option value="lost">Mark Lost</option>
-                    <option value="found">Mark Found</option>
-                </select>
-                <input type="number" step="0.001" name="new_weight" placeholder="Corrected Net Weight (g, optional)" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <input type="text" name="reason" required placeholder="Audit / adjustment reason..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <button class="w-full bg-slate-800 text-white font-semibold py-2 rounded-lg">Record Adjustment</button>
+                </x-select>
+                <x-select scope="inventory.adjust" id="adjust-type" label="Adjustment" name="type" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <option value="verification">Physical stock verification</option>
+                    <option value="weight_correction">Weight correction</option>
+                    <option value="damaged">Mark damaged</option>
+                    <option value="lost">Mark lost</option>
+                    <option value="found">Mark found</option>
+                </x-select>
+                <x-input scope="inventory.adjust" id="adjust-weight" label="Corrected net weight (g, optional)" type="number" min="0" step="0.001" inputmode="decimal" name="new_weight" class="border border-slate-300 rounded-lg px-3 py-2" />
+                <x-input scope="inventory.adjust" id="adjust-reason" label="Reason" name="reason" required placeholder="e.g. Monthly audit" class="border border-slate-300 rounded-lg px-3 py-2" />
+                <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg">Record adjustment</button>
             </form>
         </div>
     </div>
@@ -113,14 +118,14 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 class="text-base font-semibold text-slate-800">Individual Jewellery Pieces (Item-Level Vault)</h2>
             <form method="GET" class="flex flex-wrap gap-2 text-xs">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Item code, Barcode, HUID..." class="border border-slate-300 rounded-lg px-3 py-1.5">
-                <select name="branch_id" class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search pieces" placeholder="Item code, barcode, HUID" class="border border-slate-300 rounded-lg px-3 py-1.5">
+                <select name="branch_id" aria-label="Filter by branch" class="border border-slate-300 rounded-lg px-2.5 py-1.5">
                     <option value="">All Branches</option>
                     @foreach($branches as $b)
                         <option value="{{ $b->id }}" {{ request('branch_id') == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
                     @endforeach
                 </select>
-                <select name="status" class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <select name="status" aria-label="Filter by status" class="border border-slate-300 rounded-lg px-2.5 py-1.5">
                     <option value="">All Status</option>
                     @foreach(['available', 'reserved', 'sold', 'damaged', 'lost'] as $st)
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ ucfirst($st) }}</option>

@@ -131,13 +131,15 @@
         <!-- Alerts -->
         <div class="px-6 pt-4 no-print">
             @if(session('success'))
-                <div class="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-lg text-sm flex justify-between">
+                <div x-data="{ open: true }" x-show="open" role="status" class="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-lg text-sm flex items-start justify-between gap-3">
                     <span>{{ session('success') }}</span>
+                    <button type="button" @click="open = false" class="shrink-0 text-emerald-700 hover:text-emerald-900 leading-none text-lg" aria-label="Dismiss message">&times;</button>
                 </div>
             @endif
             @if($errors->any())
-                <div class="mb-3 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2.5 rounded-lg text-sm">
-                    <ul class="list-disc list-inside">
+                <div role="alert" tabindex="-1" x-data x-init="$el.focus()" class="mb-3 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2.5 rounded-lg text-sm focus:outline-none">
+                    <p class="font-medium">Please fix the following and try again:</p>
+                    <ul class="list-disc list-inside mt-1">
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>
                         @endforeach

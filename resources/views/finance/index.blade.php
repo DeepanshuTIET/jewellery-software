@@ -37,17 +37,18 @@
                 <h2 class="text-sm font-semibold text-slate-800 mb-3">Post Payment / Receipt / Journal Voucher</h2>
                 <form action="{{ route('finance.vouchers.store') }}" method="POST" class="space-y-2.5 text-xs">
                     @csrf
+                    <input type="hidden" name="_form" value="finance.vouchers.store">
                     <div class="grid grid-cols-2 gap-2">
-                        <select name="branch_id" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>
-                        <select name="type" class="border border-slate-300 rounded-lg px-2 py-2"><option value="receipt">Receipt</option><option value="payment">Payment</option><option value="journal">Journal</option><option value="contra">Contra</option></select>
+                        <x-select scope="finance.vouchers.store" id="voucher-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</x-select>
+                        <x-select scope="finance.vouchers.store" id="voucher-type" label="Voucher type" name="type" class="border border-slate-300 rounded-lg px-2 py-2"><option value="receipt">Receipt</option><option value="payment">Payment</option><option value="journal">Journal</option><option value="contra">Contra</option></x-select>
                     </div>
-                    <select name="account_id" class="w-full border border-slate-300 rounded-lg px-3 py-2">@foreach($accounts as $a)<option value="{{ $a->id }}">{{ $a->code }} - {{ $a->name }}</option>@endforeach</select>
+                    <x-select scope="finance.vouchers.store" id="voucher-account" label="Account" name="account_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($accounts as $a)<option value="{{ $a->id }}">{{ $a->code }} - {{ $a->name }}</option>@endforeach</x-select>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="number" step="0.01" name="amount" required placeholder="Amount ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                        <input type="date" name="voucher_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2">
+                        <x-input scope="finance.vouchers.store" id="voucher-amount" label="Amount ₹" type="number" min="0" step="0.01" inputmode="decimal" name="amount" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                        <x-input scope="finance.vouchers.store" id="voucher-date" label="Date" type="date" name="voucher_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                     </div>
-                    <input type="text" name="narration" required placeholder="Narration..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    <button class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg">Post Voucher</button>
+                    <x-input scope="finance.vouchers.store" id="voucher-narration" label="Narration" type="text" name="narration" required class="border border-slate-300 rounded-lg px-3 py-2" />
+                    <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg">Post Voucher</button>
                 </form>
             </div>
 
@@ -55,15 +56,16 @@
                 <h2 class="text-sm font-semibold text-slate-800 mb-3">Record Showroom Expense</h2>
                 <form action="{{ route('finance.expenses.store') }}" method="POST" class="space-y-2.5 text-xs">
                     @csrf
-                    <select name="branch_id" class="w-full border border-slate-300 rounded-lg px-3 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>
-                    <input type="text" name="category" required placeholder="Expense Category (Rent, Security, Tea)" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                    <input type="hidden" name="_form" value="finance.expenses.store">
+                    <x-select scope="finance.expenses.store" id="expense-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</x-select>
+                    <x-input scope="finance.expenses.store" id="expense-category" label="Category" type="text" name="category" required placeholder="e.g. Rent, Security, Tea" class="border border-slate-300 rounded-lg px-3 py-2" />
                     <div class="grid grid-cols-3 gap-2">
-                        <input type="number" step="0.01" name="amount" required placeholder="Amount ₹" class="border border-slate-300 rounded-lg px-2 py-2">
-                        <input type="date" name="expense_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2 py-2">
-                        <select name="paid_via" class="border border-slate-300 rounded-lg px-2 py-2"><option value="cash">Cash</option><option value="bank">Bank</option><option value="upi">UPI</option></select>
+                        <x-input scope="finance.expenses.store" id="expense-amount" label="Amount ₹" type="number" min="0" step="0.01" inputmode="decimal" name="amount" required class="border border-slate-300 rounded-lg px-2 py-2" />
+                        <x-input scope="finance.expenses.store" id="expense-date" label="Date" type="date" name="expense_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2 py-2" />
+                        <x-select scope="finance.expenses.store" id="expense-paid-via" label="Paid via" name="paid_via" class="border border-slate-300 rounded-lg px-2 py-2"><option value="cash">Cash</option><option value="bank">Bank</option><option value="upi">UPI</option></x-select>
                     </div>
-                    <input type="text" name="description" required placeholder="Description..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    <button class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Save Expense</button>
+                    <x-input scope="finance.expenses.store" id="expense-description" label="Description" type="text" name="description" required class="border border-slate-300 rounded-lg px-3 py-2" />
+                    <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Save Expense</button>
                 </form>
             </div>
         </div>
@@ -102,7 +104,7 @@
                                     <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="text-rose-600 hover:underline">Delete</button>
+                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                     </form>
                                 </td>
                             </tr>
@@ -124,7 +126,7 @@
                                     <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" data-confirm="Delete expense {{ $e->category }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="text-rose-600 hover:underline">Delete</button>
+                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                     </form>
                                 </td>
                             </tr>

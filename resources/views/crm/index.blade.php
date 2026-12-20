@@ -10,27 +10,27 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">Register Customer</h2>
             <form action="{{ route('crm.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <input type="text" name="name" required placeholder="Full Name" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-input id="customer-name" label="Full name" name="name" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" name="phone" required placeholder="Mobile Number" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <input type="email" name="email" placeholder="Email" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <x-input id="customer-phone" label="Mobile number" type="tel" name="phone" required class="border border-slate-300 rounded-lg px-3 py-2" />
+                    <x-input id="customer-email" label="Email" type="email" name="email" class="border border-slate-300 rounded-lg px-3 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-slate-500">DOB</label><input type="date" name="dob" class="w-full border border-slate-300 rounded-lg px-2 py-1.5"></div>
-                    <div><label class="text-slate-500">Anniversary</label><input type="date" name="anniversary" class="w-full border border-slate-300 rounded-lg px-2 py-1.5"></div>
+                    <x-input id="customer-dob" label="Date of birth" type="date" name="dob" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
+                    <x-input id="customer-anniversary" label="Anniversary" type="date" name="anniversary" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="text" name="pan_number" placeholder="PAN Number" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <select name="group_tier" class="border border-slate-300 rounded-lg px-2 py-2">
+                    <x-input id="customer-pan" label="PAN" name="pan_number" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-select id="customer-tier" label="Tier" name="group_tier" class="border border-slate-300 rounded-lg px-2 py-2">
                         <option value="standard">Standard</option>
                         <option value="silver">Silver</option>
                         <option value="gold">Gold</option>
                         <option value="vip">VIP</option>
-                    </select>
-                    <input type="number" name="credit_limit" value="0" placeholder="Credit Limit" class="border border-slate-300 rounded-lg px-2 py-2">
+                    </x-select>
+                    <x-input id="customer-credit-limit" label="Credit limit ₹" type="number" min="0" inputmode="decimal" name="credit_limit" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <input type="text" name="address" placeholder="Address" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Customer</button>
+                <x-input id="customer-address" label="Address" name="address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Customer</button>
             </form>
         </div>
 
@@ -59,23 +59,15 @@
 
             <form action="{{ route('crm.campaigns.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <div>
-                    <label class="block font-medium text-slate-600 mb-1">Campaign Title</label>
-                    <input type="text" name="title" required value="Upcoming Birthday & Milestone Greeting" placeholder="Campaign Title" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                </div>
+                <x-input id="campaign-title" label="Campaign title" name="title" required value="Upcoming Birthday & Milestone Greeting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
 
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-medium text-slate-600 mb-1">Channel</label>
-                        <select name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                    <x-select id="campaign-channel" label="Channel" name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                             <option value="whatsapp">💬 WhatsApp</option>
                             <option value="sms">📱 SMS</option>
                             <option value="email">✉️ Email</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-medium text-slate-600 mb-1">Occasion / Event</label>
-                        <select name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                    </x-select>
+                    <x-select id="campaign-occasion" label="Occasion / event" name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                             <option value="birthday">🎂 Birthday</option>
                             <option value="anniversary">💍 Anniversary</option>
                             <option value="akshaya_tritiya">🪔 Akshaya Tritiya</option>
@@ -83,13 +75,10 @@
                             <option value="diwali">✨ Diwali</option>
                             <option value="collection">💎 New Collection</option>
                             <option value="loyalty">🎁 Loyalty Rewards</option>
-                        </select>
-                    </div>
+                    </x-select>
                 </div>
 
-                <div>
-                    <label class="block font-medium text-slate-600 mb-1">Audience Target Window</label>
-                    <select name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
+                <x-select id="campaign-target" label="Audience" name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
                         <optgroup label="🎂 Birthday Timing Windows">
                             <option value="birthday_today">🎂 Birthday Today (1 Day)</option>
                             <option value="birthday_7days">🎂 Birthday in Next 7 Days</option>
@@ -110,18 +99,14 @@
                             <option value="gold">🥇 Gold Tier Customers</option>
                             <option value="silver">🥈 Silver Tier Customers</option>
                         </optgroup>
-                    </select>
+                </x-select>
+
+                <div class="relative">
+                    <button type="button" @click="updateTemplate()" class="absolute right-0 top-0 text-[10px] text-amber-700 hover:underline">Reset Template</button>
+                    <x-textarea id="campaign-message" label="Message (supports {name}, {occasion})" name="message" x-model="message" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
                 </div>
 
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block font-medium text-slate-600">Message (supports {name}, {occasion})</label>
-                        <button type="button" @click="updateTemplate()" class="text-[10px] text-amber-700 hover:underline">Reset Template</button>
-                    </div>
-                    <textarea name="message" x-model="message" rows="3" required placeholder="Promotional message..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
-                </div>
-
-                <button class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition">
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition">
                     🚀 Dispatch Campaign
                 </button>
             </form>
@@ -193,7 +178,7 @@
                                     <input type="hidden" name="occasion" value="{{ $evt['type'] }}">
                                     <input type="hidden" name="channel" value="sms">
                                     <input type="hidden" name="message" value="{{ $greetingText }}">
-                                    <button class="bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px] transition">SMS</button>
+                                    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px] transition">SMS</button>
                                 </form>
                             </div>
                         </div>
@@ -218,7 +203,7 @@
                             <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" data-confirm="Delete campaign {{ $camp->title }}?">
                                 @csrf
                                 @method('DELETE')
-                                <button class="text-[11px] text-rose-600 hover:underline ml-2">Delete</button>
+                                <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-2">Delete</button>
                             </form>
                         </div>
                     @empty
@@ -234,8 +219,8 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-semibold text-slate-800">Customer Directory & Lifetime Value</h2>
             <form method="GET" class="flex gap-2 text-xs">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Name or phone..." class="border border-slate-300 rounded-lg px-3 py-1.5">
-                <button class="bg-slate-800 text-white px-3 py-1.5 rounded-lg">Search</button>
+                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Name or phone" class="border border-slate-300 rounded-lg px-3 py-1.5">
+                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg">Search</button>
             </form>
         </div>
         <div class="overflow-x-auto">
@@ -267,7 +252,7 @@
                                 <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" data-confirm="Delete customer {{ $c->name }}?">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-xs text-rose-600 hover:underline">Delete</button>
+                                    <button type="submit" class="text-xs text-rose-600 hover:underline">Delete</button>
                                 </form>
                             </td>
                         </tr>

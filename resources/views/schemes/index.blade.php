@@ -8,18 +8,18 @@
         <h2 class="text-base font-semibold text-slate-800 mb-3">Enroll Customer in Gold Scheme</h2>
         <form action="{{ route('schemes.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
-            <select name="branch_id" class="w-full border border-slate-300 rounded-lg px-3 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>
-            <select name="customer_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">@foreach($customers as $c)<option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }})</option>@endforeach</select>
-            <input type="text" name="scheme_name" value="Jewel Dhan 11+1 Plan" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <x-select id="scheme-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</x-select>
+            <x-select id="scheme-customer" label="Customer" name="customer_id" required class="border border-slate-300 rounded-lg px-3 py-2">@foreach($customers as $c)<option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }})</option>@endforeach</x-select>
+            <x-input id="scheme-name" label="Scheme name" type="text" name="scheme_name" value="Jewel Dhan 11+1 Plan" required class="border border-slate-300 rounded-lg px-3 py-2" />
             <div class="grid grid-cols-2 gap-2">
-                <input type="number" name="monthly_amount" value="5000" required placeholder="Monthly ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                <input type="number" name="duration_months" value="11" required placeholder="Months" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                <x-input id="scheme-monthly" label="Monthly ₹" type="number" min="0" inputmode="decimal" name="monthly_amount" value="5000" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                <x-input id="scheme-duration" label="Duration (months)" type="number" name="duration_months" value="11" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
             </div>
             <div class="grid grid-cols-2 gap-2">
-                <input type="number" name="bonus_amount" value="5000" placeholder="Maturity Bonus ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                <input type="date" name="start_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2">
+                <x-input id="scheme-bonus" label="Maturity bonus ₹" type="number" min="0" inputmode="decimal" name="bonus_amount" value="5000" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                <x-input id="scheme-start" label="Start date" type="date" name="start_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
             </div>
-            <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Enroll & Generate Installments</button>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Enroll & Generate Installments</button>
         </form>
     </div>
 
@@ -37,7 +37,7 @@
                         <form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" data-confirm="Delete scheme {{ $scheme->scheme_no }} and all installment records?">
                             @csrf
                             @method('DELETE')
-                            <button class="text-[11px] text-rose-600 hover:underline">Delete Scheme</button>
+                            <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete Scheme</button>
                         </form>
                     </div>
                 </div>
@@ -51,7 +51,7 @@
                             @else
                                 <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1">
                                     @csrf
-                                    <button class="bg-amber-600 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect ₹{{ number_format($inst->amount, 0) }}</button>
+                                    <button type="submit" class="bg-amber-600 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect ₹{{ number_format($inst->amount, 0) }}</button>
                                 </form>
                             @endif
                         </div>

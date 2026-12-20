@@ -11,26 +11,26 @@
             <form action="{{ route('stones.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
                 <div class="grid grid-cols-3 gap-2">
-                    <select name="stone_type" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-select id="stone-type" label="Stone type" name="stone_type" class="border border-slate-300 rounded-lg px-2.5 py-2">
                         <option>Diamond</option><option>Ruby</option><option>Emerald</option><option>Sapphire</option><option>Other</option>
-                    </select>
-                    <input type="text" name="shape" placeholder="Shape (Round/Oval)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="text" name="cut" placeholder="Cut (Ideal/Exc)" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    </x-select>
+                    <x-input id="stone-shape" label="Shape" name="shape" placeholder="Round, Oval" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-cut" label="Cut" name="cut" placeholder="Ideal, Excellent" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="text" name="color" placeholder="Color (E/F/G)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="text" name="clarity" placeholder="Clarity (VVS1/VS1)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="number" step="0.001" name="carat_weight" required placeholder="Carat Wt" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input id="stone-color" label="Colour" name="color" placeholder="E, F, G" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-clarity" label="Clarity" name="clarity" placeholder="VVS1, VS1" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-carat" label="Carat weight" type="number" min="0" step="0.001" inputmode="decimal" name="carat_weight" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" name="certification_lab" placeholder="Lab (IGI/GIA/SGL)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="text" name="certificate_no" placeholder="Certificate #" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input id="stone-lab" label="Certification lab" name="certification_lab" placeholder="IGI, GIA, SGL" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-certificate" label="Certificate no." name="certificate_no" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="1" name="cost_price" required placeholder="Cost ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="number" step="1" name="selling_price" required placeholder="Selling Price ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input id="stone-cost" label="Cost ₹" type="number" min="0" step="1" inputmode="decimal" name="cost_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-price" label="Selling price ₹" type="number" min="0" step="1" inputmode="decimal" name="selling_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
-                <button class="w-full bg-slate-900 text-white py-2 rounded-lg font-semibold">Add Stone to Vault</button>
+                <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg font-semibold">Add Stone to Vault</button>
             </form>
         </div>
 
@@ -60,7 +60,7 @@
                                     <form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" data-confirm="Delete diamond/gemstone {{ $s->stone_code }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="text-rose-600 hover:underline">Delete</button>
+                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                     </form>
                                 </td>
                             </tr>
@@ -77,26 +77,26 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">BIS Hallmarking & HUID Dispatch / Registration</h2>
             <form action="{{ route('hallmark.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <select name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-select id="hallmark-item" label="Piece" name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
                     @foreach($items as $it)
                         <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->product->name ?? '' }}</option>
                     @endforeach
-                </select>
+                </x-select>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" name="center_name" required value="BIS Mumbai Assaying Center" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="date" name="dispatch_date" required value="{{ date('Y-m-d') }}" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input id="hallmark-center" label="Hallmarking centre" name="center_name" required value="BIS Mumbai Assaying Center" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="hallmark-dispatch-date" label="Dispatch date" type="date" name="dispatch_date" required value="{{ date('Y-m-d') }}" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="text" name="huid" placeholder="HUID (6-digit)" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="text" name="purity_verified" value="22K" placeholder="Purity" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                    <input type="number" step="1" name="charges" value="45" placeholder="Charges ₹" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                    <x-input id="hallmark-huid" label="HUID" name="huid" placeholder="6 characters" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="hallmark-purity" label="Purity verified" name="purity_verified" value="22K" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="hallmark-charges" label="Charges ₹" type="number" min="0" step="1" inputmode="decimal" name="charges" value="45" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
-                <select name="status" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-select id="hallmark-status" label="Status" name="status" class="w-full border border-slate-300 rounded-lg px-3 py-2">
                     <option value="verified">Verified & HUID Linked</option>
                     <option value="received">Received from Center</option>
                     <option value="dispatched">Dispatched to Center</option>
-                </select>
-                <button class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Save Hallmark Record</button>
+                </x-select>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Save Hallmark Record</button>
             </form>
         </div>
 
@@ -124,7 +124,7 @@
                                     <form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" data-confirm="Delete hallmark record #{{ $h->id }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="text-rose-600 hover:underline">Delete</button>
+                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                     </form>
                                 </td>
                             </tr>

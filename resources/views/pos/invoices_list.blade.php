@@ -8,8 +8,8 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-semibold text-slate-800">All Invoices</h2>
             <form method="GET" class="flex gap-2">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Invoice #..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
-                <button class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Search</button>
+                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search invoices" placeholder="Invoice #" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
+                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Search</button>
             </form>
         </div>
 
@@ -40,13 +40,13 @@
                                 @if($inv->status !== 'cancelled')
                                     <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline">
                                         @csrf
-                                        <button class="text-xs text-rose-600 hover:underline">Cancel</button>
+                                        <button type="submit" class="text-xs text-rose-600 hover:underline">Cancel</button>
                                     </form>
                                 @endif
                                 <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" data-confirm="Delete invoice {{ $inv->invoice_no }}? This will restore stock.">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
+                                    <button type="submit" class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -62,32 +62,29 @@
             <h2 class="text-base font-semibold text-slate-800 mb-3">Register Sales Return / Exchange</h2>
             <form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm">
                 @csrf
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Original Invoice</label>
-                    <select name="invoice_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                        @foreach($invoices as $inv)
-                            <option value="{{ $inv->id }}">{{ $inv->invoice_no }} — ₹{{ number_format($inv->grand_total, 0) }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-select id="return-invoice" label="Original invoice" name="invoice_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                    @foreach($invoices as $inv)
+                        <option value="{{ $inv->id }}">{{ $inv->invoice_no }} — ₹{{ number_format($inv->grand_total, 0) }}</option>
+                    @endforeach
+                </x-select>
                 <div class="grid grid-cols-2 gap-2">
-                    <select name="return_type" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                    <x-select id="return-type" label="Type" name="return_type" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
                         <option value="refund">Refund</option>
                         <option value="exchange">Exchange</option>
                         <option value="return">Return</option>
-                    </select>
-                    <input type="text" name="condition" value="Good / Intact" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" placeholder="Condition">
+                    </x-select>
+                    <x-input id="return-condition" label="Condition" name="condition" value="Good / Intact" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.001" name="return_weight" required placeholder="Return Wt (g)" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
-                    <input type="text" name="tested_purity" value="22K" placeholder="Purity" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                    <x-input id="return-weight" label="Return weight (g)" type="number" min="0" step="0.001" inputmode="decimal" name="return_weight" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                    <x-input id="return-purity" label="Purity" name="tested_purity" value="22K" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" name="return_value" required placeholder="Return Value ₹" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
-                    <input type="number" step="0.01" name="refund_amount" required placeholder="Refund ₹" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                    <x-input id="return-value" label="Return value ₹" type="number" min="0" step="0.01" inputmode="decimal" name="return_value" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                    <x-input id="return-refund" label="Refund ₹" type="number" min="0" step="0.01" inputmode="decimal" name="refund_amount" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
-                <input type="text" name="reason" required placeholder="Return reason..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <button class="w-full bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold">Submit Return</button>
+                <x-input id="return-reason" label="Reason" name="reason" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+                <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold">Submit Return</button>
             </form>
         </div>
 
@@ -105,7 +102,7 @@
                             <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" data-confirm="Delete return record {{ $ret->return_no }}?">
                                 @csrf
                                 @method('DELETE')
-                                <button class="text-[11px] text-rose-600 hover:underline">Delete</button>
+                                <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete</button>
                             </form>
                         </div>
                     </div>

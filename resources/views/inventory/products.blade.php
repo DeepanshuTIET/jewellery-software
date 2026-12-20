@@ -9,42 +9,42 @@
         <form action="{{ route('products.store') }}" method="POST" class="space-y-3 text-sm">
             @csrf
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="sku" required placeholder="SKU e.g. SKU-RNG-009" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <select name="category_id" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                <x-input id="product-sku" label="SKU" name="sku" required placeholder="e.g. SKU-RNG-009" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+                <x-select id="product-category" label="Category" name="category_id" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
                     @foreach($categories as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
+                </x-select>
             </div>
-            <input type="text" name="name" required placeholder="Product Name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <x-input id="product-name" label="Product name" name="name" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             <div class="grid grid-cols-3 gap-2">
-                <select name="product_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                <x-select id="product-type" label="Type" name="product_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     <option>Ring</option><option>Necklace</option><option>Chain</option><option>Bracelet</option><option>Earrings</option><option>Bangles</option><option>Pendant</option><option>Coins</option>
-                </select>
-                <select name="metal_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                </x-select>
+                <x-select id="product-metal" label="Metal" name="metal_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     <option>Gold</option><option>Silver</option><option>Platinum</option>
-                </select>
-                <select name="purity" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                </x-select>
+                <x-select id="product-purity" label="Purity" name="purity" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
-                </select>
+                </x-select>
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <select name="making_charge_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                <x-select id="product-making-type" label="Making type" name="making_charge_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     <option value="per_gram">₹/Gram</option>
                     <option value="percentage">% Gold</option>
                     <option value="fixed">Fixed ₹</option>
-                </select>
-                <input type="number" step="0.01" name="making_charge_value" required placeholder="Making Val" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
-                <input type="number" step="0.1" name="wastage_pct" value="2.0" placeholder="Wastage %" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                </x-select>
+                <x-input id="product-making-value" label="Making value" type="number" min="0" step="0.01" inputmode="decimal" name="making_charge_value" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                <x-input id="product-wastage" label="Wastage %" type="number" min="0" step="0.1" inputmode="decimal" name="wastage_pct" value="2.0" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
             </div>
-            <select name="supplier_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <option value="">Select Supplier (optional)</option>
+            <x-select id="product-supplier" label="Supplier" name="supplier_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <option value="">None</option>
                 @foreach($suppliers as $s)
                     <option value="{{ $s->id }}">{{ $s->name }}</option>
                 @endforeach
-            </select>
-            <textarea name="description" rows="2" placeholder="Description..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
-            <button class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-xs font-semibold">Save Product</button>
+            </x-select>
+            <x-textarea id="product-description" label="Description" name="description" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-xs font-semibold">Save Product</button>
         </form>
     </div>
 
@@ -52,8 +52,8 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-semibold text-slate-800">Product Catalog</h2>
             <form method="GET" class="flex gap-2">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search SKU or name..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
-                <button class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Filter</button>
+                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search products" placeholder="SKU or name" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
+                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Filter</button>
             </form>
         </div>
         <div class="overflow-x-auto">

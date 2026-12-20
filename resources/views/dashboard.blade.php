@@ -7,7 +7,7 @@
     <!-- Branch Filter -->
     <div class="flex flex-wrap items-center justify-between gap-3">
         <form method="GET" class="flex items-center gap-2">
-            <select name="branch_id" data-autosubmit class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            <select name="branch_id" data-autosubmit aria-label="Filter dashboard by branch" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
                 <option value="">All Branches (Consolidated)</option>
                 @foreach($branches as $b)
                     <option value="{{ $b->id }}" {{ $branchId == $b->id ? 'selected' : '' }}>{{ $b->name }} ({{ $b->code }})</option>
