@@ -7,7 +7,7 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\SettingsController;
+use App\Domains\Settings\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index')->middleware("can:module,'admin'");

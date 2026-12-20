@@ -23,6 +23,7 @@
                             </td>
                             <td class="px-3 py-2 text-right space-x-1">
                                 @if($ap->status === 'pending')
+                                    @can('manage', 'approvals')
                                     <form action="{{ route('admin.approvals.decide', $ap) }}" method="POST" class="inline">
                                         @csrf<input type="hidden" name="status" value="approved">
                                         <button class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">Approve</button>
@@ -31,6 +32,7 @@
                                         @csrf<input type="hidden" name="status" value="rejected">
                                         <button class="btn bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded">Reject</button>
                                     </form>
+                                    @endcan
                                 @endif
                             </td>
                         </tr>
@@ -40,6 +42,7 @@
                 </tbody>
             </table>
         </div>
+        <div class="mt-4">{{ $approvals->links() }}</div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

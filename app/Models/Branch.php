@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Branch extends Model
 {
@@ -13,24 +14,108 @@ class Branch extends Model
         return ['is_head_office' => 'boolean', 'is_active' => 'boolean'];
     }
 
-    public function counters()
+    public function counters(): HasMany
     {
         return $this->hasMany(Counter::class);
     }
 
-    public function users()
+    public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
-    public function inventoryItems()
+    public function inventoryItems(): HasMany
     {
         return $this->hasMany(InventoryItem::class);
     }
 
-    public function invoices()
+    public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
     }
-}
 
+    public function salesReturns(): HasMany
+    {
+        return $this->hasMany(SalesReturn::class);
+    }
+
+    public function oldGoldPurchases(): HasMany
+    {
+        return $this->hasMany(OldGoldPurchase::class);
+    }
+
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function purchaseInvoices(): HasMany
+    {
+        return $this->hasMany(PurchaseInvoice::class);
+    }
+
+    public function goldSchemes(): HasMany
+    {
+        return $this->hasMany(GoldScheme::class);
+    }
+
+    public function repairJobs(): HasMany
+    {
+        return $this->hasMany(RepairJob::class);
+    }
+
+    public function customOrders(): HasMany
+    {
+        return $this->hasMany(CustomOrder::class);
+    }
+
+    public function manufacturingOrders(): HasMany
+    {
+        return $this->hasMany(ManufacturingOrder::class);
+    }
+
+    public function vouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class);
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function stockAdjustments(): HasMany
+    {
+        return $this->hasMany(StockAdjustment::class);
+    }
+
+    public function outgoingTransfers(): HasMany
+    {
+        return $this->hasMany(StockTransfer::class, 'from_branch_id');
+    }
+
+    public function incomingTransfers(): HasMany
+    {
+        return $this->hasMany(StockTransfer::class, 'to_branch_id');
+    }
+
+    public function consumables(): HasMany
+    {
+        return $this->hasMany(Consumable::class);
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function salaryPayments(): HasMany
+    {
+        return $this->hasMany(SalaryPayment::class);
+    }
+}

@@ -63,14 +63,16 @@
                             <td class="px-3 py-2 text-right">{{ $u->commission_rate }}%</td>
                             <td class="px-3 py-2 text-right font-semibold">@inr($u->monthly_target, 0)</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                @if(auth()->id() !== $u->id)
+                                @if(auth()->id() === $u->id)
+                                    <span class="text-slate-400">Current</span>
+                                @else
+                                    @can('manage', 'staff')
                                     <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" data-confirm="Delete employee {{ $u->name }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                     </form>
-                                @else
-                                    <span class="text-slate-400">Current</span>
+                                    @endcan
                                 @endif
                             </td>
                         </tr>
