@@ -137,4 +137,26 @@
     .table-scroll tr > :first-child {
         position: static;
     }
+    main {
+        padding: 0 !important;
+    }
+    /* The printed page is the card: no border, radius, shadow or screen width cap. */
+    .print-sheet {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: none !important;
+    }
+    tr,
+    .label-sheet > * {
+        break-inside: avoid;
+    }
+    thead {
+        display: table-header-group;
+    }
+    .label-sheet {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 4mm !important;
+    }
 }

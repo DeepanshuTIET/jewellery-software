@@ -24,6 +24,7 @@
         'shield' => '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/>',
         'trend' => '<path d="M3 20h18M4 16l5-5 4 3 7-8M15 6h5v5"/>',
         'sliders' => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+        'printer' => '<path d="M7 9V3h10v6M7 17H4v-7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7h-3"/><path d="M7 14h10v7H7Z"/>',
         'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         'close' => '<path d="M6 6l12 12M18 6 6 18"/>',
     ];

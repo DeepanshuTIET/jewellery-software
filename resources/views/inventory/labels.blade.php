@@ -2,14 +2,20 @@
 
 @section('header', 'Barcode, QR Code & Jewellery Tag Printing')
 
+@push('head')
+    <style>
+        @page { size: A4; margin: 10mm; }
+    </style>
+@endpush
+
 @section('content')
 <div class="space-y-4">
     <div class="no-print flex items-center justify-between">
         <p class="text-sm text-slate-600">Bulk jewellery hang-tags with Item Code, Barcode, Purity, Gross/Net Weight, and HUID.</p>
-        <button type="button" data-print class="btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">🖨️ Print All Tags</button>
+        <button type="button" data-print class="btn inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"><x-icon name="printer" class="w-4 h-4" /> Print all tags</button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div class="label-sheet grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         @forelse($items as $item)
             <div class="bg-white border-2 border-dashed border-slate-300 rounded-xl p-3.5 text-xs space-y-1.5">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">

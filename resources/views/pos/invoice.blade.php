@@ -2,6 +2,13 @@
 
 @section('header', 'Tax Invoice — ' . $invoice->invoice_no)
 
+@push('head')
+    {{-- Paper size follows the chosen format; the browser print dialog picks it up. --}}
+    <style>
+        @page { size: {{ $format === 'thermal' ? '80mm auto' : 'A4' }}; margin: {{ $format === 'thermal' ? '3mm' : '12mm' }}; }
+    </style>
+@endpush
+
 @section('content')
 <div class="space-y-4">
     <div class="no-print flex flex-wrap items-center justify-between gap-3">
@@ -10,12 +17,12 @@
             <a href="{{ route('pos.invoice', ['invoice' => $invoice, 'format' => 'thermal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-medium {{ $format === 'thermal' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300' }}">80mm Thermal Receipt</a>
         </div>
         <div class="flex gap-2">
-            <button type="button" data-print class="btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">🖨️ Print Invoice</button>
+            <button type="button" data-print class="btn inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold"><x-icon name="printer" class="w-4 h-4" /> Print invoice</button>
             <a href="{{ route('pos.index') }}" class="bg-white border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium">← Back to POS</a>
         </div>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-xl p-6 mx-auto {{ $format === 'thermal' ? 'max-w-[340px] text-xs' : 'max-w-4xl text-sm' }}">
+    <div class="print-sheet bg-white border border-slate-200 rounded-xl p-6 mx-auto {{ $format === 'thermal' ? 'max-w-[340px] text-xs' : 'max-w-4xl text-sm' }}">
         <div class="text-center border-b border-slate-200 pb-4 mb-4">
             <div class="text-xl font-bold text-slate-900">{{ strtoupper($businessName) }}</div>
             <div class="text-xs text-slate-500">{{ $invoice->branch->name }} · {{ $invoice->branch->address }}, {{ $invoice->branch->city }}</div>

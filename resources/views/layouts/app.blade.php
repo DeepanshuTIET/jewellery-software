@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('header')@yield('header') · {{ $businessName }}@else{{ $businessName }} — Jewellery Shop Management @endif</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 @php
     // [route name, active pattern(s), label, icon]
