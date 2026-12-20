@@ -66,17 +66,36 @@
             </tbody>
         </table>
 
+        @php
+            // Print a GST % only when every line shares one rate; otherwise it would be wrong for some lines.
+            $gstRates = $invoice->items->map(fn ($item) => (float) $item->gst_rate)->unique();
+            $gstRate = $gstRates->count() === 1 ? $gstRates->first() : null;
+            $splitLabel = $gstRate !== null ? ' ('.($gstRate / 2).'%)' : '';
+            $fullLabel = $gstRate !== null ? ' ('.$gstRate.'%)' : '';
+        @endphp
         <div class="border-t border-slate-300 pt-3 space-y-1 text-xs max-w-xs ml-auto">
             <div class="flex justify-between"><span>Taxable Subtotal:</span><span>₹{{ number_format($invoice->subtotal, 2) }}</span></div>
+            @if($invoice->discount_amount > 0)
+                <div class="flex justify-between"><span>Invoice Discount:</span><span>- ₹{{ number_format($invoice->discount_amount, 2) }}</span></div>
+            @endif
             @if($invoice->cgst_amount > 0)
-                <div class="flex justify-between"><span>CGST (1.5%):</span><span>₹{{ number_format($invoice->cgst_amount, 2) }}</span></div>
-                <div class="flex justify-between"><span>SGST (1.5%):</span><span>₹{{ number_format($invoice->sgst_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>CGST{{ $splitLabel }}:</span><span>₹{{ number_format($invoice->cgst_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>SGST{{ $splitLabel }}:</span><span>₹{{ number_format($invoice->sgst_amount, 2) }}</span></div>
             @endif
             @if($invoice->igst_amount > 0)
-                <div class="flex justify-between"><span>IGST (3%):</span><span>₹{{ number_format($invoice->igst_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>IGST{{ $fullLabel }}:</span><span>₹{{ number_format($invoice->igst_amount, 2) }}</span></div>
+            @endif
+            @if((float) $invoice->round_off !== 0.0)
+                <div class="flex justify-between"><span>Round Off:</span><span>₹{{ number_format($invoice->round_off, 2) }}</span></div>
             @endif
             @if($invoice->old_gold_deduction > 0)
                 <div class="flex justify-between text-emerald-700"><span>Old Gold Exchange:</span><span>- ₹{{ number_format($invoice->old_gold_deduction, 2) }}</span></div>
+            @endif
+            @if($invoice->advance_adjusted > 0)
+                <div class="flex justify-between text-emerald-700"><span>Advance Adjusted:</span><span>- ₹{{ number_format($invoice->advance_adjusted, 2) }}</span></div>
+            @endif
+            @if($invoice->scheme_adjusted > 0)
+                <div class="flex justify-between text-emerald-700"><span>Scheme Adjusted:</span><span>- ₹{{ number_format($invoice->scheme_adjusted, 2) }}</span></div>
             @endif
             <div class="flex justify-between text-base font-bold border-t border-slate-300 pt-1.5">
                 <span>Grand Total:</span><span>₹{{ number_format($invoice->grand_total, 2) }}</span>

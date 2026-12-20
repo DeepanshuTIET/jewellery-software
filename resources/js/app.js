@@ -1,8 +1,11 @@
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
+import jewelleryPos from './pos.js';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
+
+Alpine.data('jewelleryPos', jewelleryPos);
 
 // Behaviour is attached through data attributes instead of inline on* handlers:
 // Blade escaping is undone inside on* attributes, so user data there would execute.
@@ -21,6 +24,10 @@ document.addEventListener('submit', (event) => {
 document.addEventListener('submit', (event) => {
     if (event.defaultPrevented) return;
     const form = event.target;
+    if (form.getAttribute('aria-busy') === 'true') {
+        event.preventDefault();
+        return;
+    }
     form.setAttribute('aria-busy', 'true');
     setTimeout(() => {
         form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')
