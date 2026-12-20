@@ -2,10 +2,16 @@
 
 namespace App\Services;
 
-use App\Models\MetalRate;
-use App\Models\Setting;
+use App\Domains\Rates\Actions\SyncLiveRates;
+use App\Domains\Rates\Support\LiveRatesUnavailable;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
+/**
+ * Reads live Indian retail rates: the Groww city page first, then the international spot price plus
+ * import duty. Every figure must be a positive number; a missing or malformed field fails that feed.
+ * There are no built-in fallback prices: when both feeds fail, nothing is published.
+ */
 class LiveMetalRateService
 {
     /**
@@ -25,194 +31,166 @@ class LiveMetalRateService
         'india' => 'All India (National Average)',
     ];
 
+    public const DOMESTIC_GOLD_URL = 'https://groww.in/gold-rates/gold-rate-today-in-';
+
+    public const DOMESTIC_SILVER_URL = 'https://groww.in/silver-rates/silver-rate-today-in-';
+
+    public const SPOT_GOLD_URL = 'https://api.gold-api.com/price/XAU';
+
+    public const SPOT_SILVER_URL = 'https://api.gold-api.com/price/XAG';
+
+    public const FX_URL = 'https://open.er-api.com/v6/latest/USD';
+
+    private const GRAMS_PER_TROY_OUNCE = 31.1034768;
+
+    /** Indian import duty (BCD 15% + AIDC cess) as a landed-cost multiplier for gold. */
+    private const GOLD_DUTY_MULTIPLIER = 1.168;
+
+    /** Landed-cost multiplier for silver. */
+    private const SILVER_DUTY_MULTIPLIER = 1.32;
+
     /**
-     * Fetch live market rates and persist to database.
+     * Fetch live rates and publish them (see SyncLiveRates). Kept for the rates:sync console command.
+     *
+     * @return array{city: string, source: string, gold_24k: float, gold_22k: float, silver_999: float|null, published: array<string, float>, pending: array<string, float>}
+     *
+     * @throws LiveRatesUnavailable
      */
-    public static function sync(string $city = 'guwahati', ?int $branchId = null, ?int $userId = null): array
+    public static function sync(?string $city = 'guwahati', ?int $branchId = null, ?int $userId = null): array
     {
-        $citySlug = strtolower(trim($city ?: Setting::get('default_rate_city', 'guwahati')));
-        if (!array_key_exists($citySlug, self::CITIES)) {
-            $citySlug = 'guwahati';
+        return app(SyncLiveRates::class)->handle($city, $branchId, $userId);
+    }
+
+    /**
+     * Rates per gram for one city. Silver is null when no feed gave a usable silver price.
+     *
+     * @return array{source: string, gold_24k: float, gold_22k: float, gold_18k: float, silver_999: float|null}
+     *
+     * @throws LiveRatesUnavailable
+     */
+    public static function fetchRates(string $citySlug): array
+    {
+        $rates = self::fetchIndianDomesticRates($citySlug) ?? self::fetchInternationalSpotRates();
+
+        if ($rates === null) {
+            throw new LiveRatesUnavailable('The live rate feeds are unavailable or returned unusable figures, so no rates were published. Try again later or enter the rate by hand.');
         }
 
-        $rates = self::fetchIndianDomesticRates($citySlug);
+        return $rates;
+    }
 
-        if (!$rates) {
-            $rates = self::fetchInternationalSpotFallback($citySlug);
+    /**
+     * @return array{source: string, gold_24k: float, gold_22k: float, gold_18k: float, silver_999: float|null}|null
+     */
+    private static function fetchIndianDomesticRates(string $citySlug): ?array
+    {
+        $gold = self::nextData(self::DOMESTIC_GOLD_URL.$citySlug);
+        $physical = $gold['props']['pageProps']['goldRateData']['physicalGoldRate'] ?? [];
+        $prices = ($physical[$citySlug] ?? $physical['india'] ?? [])['price'] ?? [];
+
+        $gold24 = self::positive($prices['TWENTY_FOUR'] ?? null);
+        $gold22 = self::positive($prices['TWENTY_TWO'] ?? null);
+        $gold18 = self::positive($prices['EIGHTEEN'] ?? null);
+
+        if ($gold24 === null || $gold22 === null || $gold18 === null) {
+            return null;
         }
 
-        $now = now();
-        $source = $rates['source'];
-        $cityName = self::CITIES[$citySlug] ?? ucfirst($citySlug);
+        $silver = null;
+        $silverData = self::nextData(self::DOMESTIC_SILVER_URL.$citySlug);
 
-        // 1. Publish 24K Gold
-        MetalRate::create([
-            'branch_id' => $branchId,
-            'metal_type' => 'Gold',
-            'purity' => '24K',
-            'rate_per_gram' => $rates['gold_24k'],
-            'effective_at' => $now,
-            'status' => 'approved',
-            'created_by' => $userId,
-            'approved_by' => $userId,
-            'notes' => "Live Rate: {$cityName} ({$source})",
-        ]);
+        foreach ($silverData['props']['pageProps']['cityRates'] ?? [] as $cityRate) {
+            if (! is_array($cityRate)) {
+                continue;
+            }
 
-        // 2. Publish 22K Gold
-        MetalRate::create([
-            'branch_id' => $branchId,
-            'metal_type' => 'Gold',
-            'purity' => '22K',
-            'rate_per_gram' => $rates['gold_22k'],
-            'effective_at' => $now,
-            'status' => 'approved',
-            'created_by' => $userId,
-            'approved_by' => $userId,
-            'notes' => "Live Rate: {$cityName} 916 Hallmark ({$source})",
-        ]);
-
-        // 3. Publish 18K Gold
-        MetalRate::create([
-            'branch_id' => $branchId,
-            'metal_type' => 'Gold',
-            'purity' => '18K',
-            'rate_per_gram' => $rates['gold_18k'],
-            'effective_at' => $now,
-            'status' => 'approved',
-            'created_by' => $userId,
-            'approved_by' => $userId,
-            'notes' => "Live Rate: {$cityName} 18K ({$source})",
-        ]);
-
-        // 4. Auto-derive 20K, 14K, 9K
-        foreach (['20K', '14K', '9K'] as $purity) {
-            MetalRate::create([
-                'branch_id' => $branchId,
-                'metal_type' => 'Gold',
-                'purity' => $purity,
-                'rate_per_gram' => JewelleryPriceCalculator::deriveRateFrom24K($rates['gold_24k'], $purity),
-                'effective_at' => $now,
-                'status' => 'approved',
-                'created_by' => $userId,
-                'approved_by' => $userId,
-                'notes' => "Derived from {$cityName} 24K rate",
-            ]);
+            if (strtolower((string) ($cityRate['slug'] ?? '')) === $citySlug || strtolower((string) ($cityRate['city'] ?? '')) === $citySlug) {
+                $silver = self::positive($cityRate['todayPrice'] ?? null);
+                break;
+            }
         }
-
-        // 5. Publish Silver 999
-        MetalRate::create([
-            'branch_id' => $branchId,
-            'metal_type' => 'Silver',
-            'purity' => '999',
-            'rate_per_gram' => $rates['silver_999'],
-            'effective_at' => $now,
-            'status' => 'approved',
-            'created_by' => $userId,
-            'approved_by' => $userId,
-            'notes' => "Live Silver: {$cityName} ({$source})",
-        ]);
 
         return [
-            'city' => $cityName,
-            'source' => $source,
-            'gold_24k' => $rates['gold_24k'],
-            'gold_22k' => $rates['gold_22k'],
-            'silver_999' => $rates['silver_999'],
+            'source' => 'Indian Retail Market Feed',
+            'gold_24k' => $gold24,
+            'gold_22k' => $gold22,
+            'gold_18k' => $gold18,
+            'silver_999' => $silver,
         ];
     }
 
-    private static function fetchIndianDomesticRates(string $citySlug): ?array
+    /**
+     * @return array{source: string, gold_24k: float, gold_22k: float, gold_18k: float, silver_999: float|null}|null
+     */
+    private static function fetchInternationalSpotRates(): ?array
     {
-        try {
-            $goldUrl = "https://groww.in/gold-rates/gold-rate-today-in-{$citySlug}";
-            $opts = [
-                'http' => [
-                    'header' => "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)\r\n",
-                    'timeout' => 6,
-                ],
-            ];
-            $html = @file_get_contents($goldUrl, false, stream_context_create($opts));
+        $goldUsdPerOz = self::positive(self::json(self::SPOT_GOLD_URL)['price'] ?? null);
+        $inrPerUsd = self::positive(self::json(self::FX_URL)['rates']['INR'] ?? null);
 
-            if ($html && preg_match('/<script[^>]*id=["\']__NEXT_DATA__["\'][^>]*>(.*?)<\/script>/s', $html, $matches)) {
-                $json = json_decode($matches[1], true);
-                $phys = $json['props']['pageProps']['goldRateData']['physicalGoldRate'] ?? [];
-                $cityData = $phys[$citySlug] ?? $phys['india'] ?? null;
-
-                if ($cityData && isset($cityData['price'])) {
-                    $gold24 = (float) $cityData['price']['TWENTY_FOUR'];
-                    $gold22 = (float) $cityData['price']['TWENTY_TWO'];
-                    $gold18 = (float) $cityData['price']['EIGHTEEN'];
-
-                    // Silver price for this city
-                    $silverRate = 195.0;
-                    $silverUrl = "https://groww.in/silver-rates/silver-rate-today-in-{$citySlug}";
-                    $silverHtml = @file_get_contents($silverUrl, false, stream_context_create($opts));
-                    if ($silverHtml && preg_match('/<script[^>]*id=["\']__NEXT_DATA__["\'][^>]*>(.*?)<\/script>/s', $silverHtml, $sm)) {
-                        $sJson = json_decode($sm[1], true);
-                        foreach ($sJson['props']['pageProps']['cityRates'] ?? [] as $cr) {
-                            if (strtolower($cr['slug'] ?? '') === $citySlug || strtolower($cr['city'] ?? '') === $citySlug) {
-                                $silverRate = (float) $cr['todayPrice'];
-                                break;
-                            }
-                        }
-                    }
-
-                    return [
-                        'source' => 'Indian Retail Market Feed',
-                        'gold_24k' => $gold24,
-                        'gold_22k' => $gold22,
-                        'gold_18k' => $gold18,
-                        'silver_999' => $silverRate,
-                    ];
-                }
-            }
-        } catch (\Throwable) {
-            // fallback
+        if ($goldUsdPerOz === null || $inrPerUsd === null) {
+            return null;
         }
 
-        return null;
-    }
-
-    private static function fetchInternationalSpotFallback(string $citySlug): array
-    {
-        $inrRate = 87.5;
-        $goldUsdPerOz = 3200.0;
-        $silverUsdPerOz = 38.0;
-
-        try {
-            $goldRes = Http::timeout(5)->get('https://api.gold-api.com/price/XAU');
-            $silverRes = Http::timeout(5)->get('https://api.gold-api.com/price/XAG');
-            $fxRes = Http::timeout(5)->get('https://open.er-api.com/v6/latest/USD');
-
-            if ($fxRes->successful()) {
-                $inrRate = (float) ($fxRes->json()['rates']['INR'] ?? 87.5);
-            }
-            if ($goldRes->successful()) {
-                $goldUsdPerOz = (float) $goldRes->json()['price'];
-            }
-            if ($silverRes->successful()) {
-                $silverUsdPerOz = (float) $silverRes->json()['price'];
-            }
-        } catch (\Throwable) {}
-
-        // Indian import duty (BCD 15% + AIDC cess = ~16.8% landing factor)
-        $dutyMultiplier = 1.168;
-
-        $rawGoldPerGram = ($goldUsdPerOz * $inrRate) / 31.1034768;
-        $gold24k = round($rawGoldPerGram * $dutyMultiplier, 2);
-        $gold22k = JewelleryPriceCalculator::deriveRateFrom24K($gold24k, '22K');
-        $gold18k = JewelleryPriceCalculator::deriveRateFrom24K($gold24k, '18K');
-
-        $rawSilverPerGram = ($silverUsdPerOz * $inrRate) / 31.1034768;
-        $silver999 = round($rawSilverPerGram * 1.32, 2);
+        $gold24k = round($goldUsdPerOz * $inrPerUsd / self::GRAMS_PER_TROY_OUNCE * self::GOLD_DUTY_MULTIPLIER, 2);
+        $silverUsdPerOz = self::positive(self::json(self::SPOT_SILVER_URL)['price'] ?? null);
 
         return [
             'source' => 'Spot + Indian Customs Import Duty (Landed)',
             'gold_24k' => $gold24k,
-            'gold_22k' => $gold22k,
-            'gold_18k' => $gold18k,
-            'silver_999' => $silver999,
+            'gold_22k' => JewelleryPriceCalculator::deriveRateFrom24K($gold24k, '22K'),
+            'gold_18k' => JewelleryPriceCalculator::deriveRateFrom24K($gold24k, '18K'),
+            'silver_999' => $silverUsdPerOz === null
+                ? null
+                : round($silverUsdPerOz * $inrPerUsd / self::GRAMS_PER_TROY_OUNCE * self::SILVER_DUTY_MULTIPLIER, 2),
         ];
     }
-}
 
+    /**
+     * The __NEXT_DATA__ JSON embedded in a Groww page, or an empty array.
+     *
+     * @return array<mixed>
+     */
+    private static function nextData(string $url): array
+    {
+        try {
+            $response = Http::withHeaders(['User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'])->timeout(6)->get($url);
+        } catch (Throwable) {
+            return [];
+        }
+
+        if (! $response->successful() || ! preg_match('/<script[^>]*id=["\']__NEXT_DATA__["\'][^>]*>(.*?)<\/script>/s', $response->body(), $matches)) {
+            return [];
+        }
+
+        $data = json_decode($matches[1], true);
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private static function json(string $url): array
+    {
+        try {
+            $response = Http::timeout(5)->get($url);
+        } catch (Throwable) {
+            return [];
+        }
+
+        $data = $response->successful() ? $response->json() : null;
+
+        return is_array($data) ? $data : [];
+    }
+
+    private static function positive(mixed $value): ?float
+    {
+        if (! is_numeric($value)) {
+            return null;
+        }
+
+        $number = (float) $value;
+
+        return is_finite($number) && $number > 0 ? $number : null;
+    }
+}

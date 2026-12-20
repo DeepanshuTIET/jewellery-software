@@ -7,7 +7,7 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\MetalRateController;
+use App\Domains\Rates\Http\Controllers\MetalRateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/rates', [MetalRateController::class, 'index'])->name('rates.index')->middleware("can:module,'rates'");
