@@ -149,7 +149,7 @@ export default function jewelleryPos({ catalog, branchId, customItemRate, calcul
                 gross_weight: 10,
                 stone_weight: 0,
                 net_weight: 10,
-                metal_rate: customItemRate,
+                metal_rate: customItemRate || '', // blank, not a fake ₹0, when no 22K rate is approved
                 making_charge_type: 'per_gram',
                 making_charge_rate: 600,
                 wastage_pct: 0,

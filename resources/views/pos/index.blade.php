@@ -36,7 +36,7 @@
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold" x-text="item.purity"></span>
                         </span>
                         <span class="block text-[11px] text-slate-500 mt-1">
-                            <span x-text="item.item_code"></span> · Net <span x-text="item.net_weight.toFixed(3)"></span>g · <span x-text="inr(item.metal_rate)"></span>/g
+                            <span x-text="item.item_code"></span> · Net <span x-text="item.net_weight.toFixed(3)"></span>g · <span x-text="item.metal_rate > 0 ? inr(item.metal_rate) + '/g' : 'Rate not set'"></span>
                         </span>
                     </button>
                 </template>

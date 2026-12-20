@@ -113,13 +113,20 @@
             <h1 class="text-lg font-semibold text-slate-800">@yield('header', 'Dashboard')</h1>
 
             <div class="flex items-center gap-4 text-xs">
-                <div class="hidden md:flex items-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-amber-900 font-medium">
-                    <span>24K: ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '24K'), 0) }}/g</span>
-                    <span class="text-amber-300">|</span>
-                    <span>22K: ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '22K'), 0) }}/g</span>
-                    <span class="text-amber-300">|</span>
-                    <span>Silver: ₹{{ number_format(\App\Models\MetalRate::latestRate('Silver', '999'), 0) }}/g</span>
-                </div>
+                @php
+                    // latestRate() returns 0 when no approved rate exists; show that as "Not set", never as a price.
+                    $tickerRates = [
+                        '24K' => \App\Models\MetalRate::latestRate('Gold', '24K'),
+                        '22K' => \App\Models\MetalRate::latestRate('Gold', '22K'),
+                        'Silver' => \App\Models\MetalRate::latestRate('Silver', '999'),
+                    ];
+                @endphp
+                <a href="{{ route('rates.index') }}" class="hidden md:flex items-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-amber-900 font-medium hover:bg-amber-100" title="Today's approved rates">
+                    @foreach($tickerRates as $metal => $rate)
+                        @unless($loop->first)<span class="text-amber-300" aria-hidden="true">|</span>@endunless
+                        <span>{{ $metal }}: {{ $rate > 0 ? '₹'.number_format($rate, 0).'/g' : 'Not set' }}</span>
+                    @endforeach
+                </a>
                 <a href="{{ route('pos.index') }}" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg font-medium transition">+ New Bill</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
