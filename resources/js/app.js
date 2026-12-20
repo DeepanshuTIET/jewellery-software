@@ -35,7 +35,9 @@ Alpine.data('oldGoldValuation', (rate) => ({
 // Capture phase so a cancelled confirm stops the submit before Alpine @submit handlers run.
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    // {amount} shows the typed figure, so a stray extra zero is caught before money moves.
+    const message = form.dataset.confirm?.replace('{amount}', () => inr(form.elements.amount?.value));
+    if (message && !window.confirm(message)) {
         event.preventDefault();
         event.stopImmediatePropagation();
     }

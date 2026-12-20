@@ -39,6 +39,35 @@ class InlineHandlerTest extends TestCase
         $this->assertSame([], $offenders);
     }
 
+    /**
+     * Cancelling an invoice, sending gold to the refinery and recording payments are as final as a delete.
+     */
+    public function test_final_money_and_stock_actions_ask_for_confirmation(): void
+    {
+        $pages = [
+            route('pos.invoices') => '#/invoices/\d+/cancel$#',
+            route('old_gold.index') => '#/old-gold/\d+/refinery$#',
+            route('purchases.index') => '#/supplier-payments$#',
+            route('schemes.index') => '#/schemes/installments/\d+/pay$#',
+        ];
+
+        foreach ($pages as $url => $actionPattern) {
+            $document = new \DOMDocument;
+            libxml_use_internal_errors(true);
+            $document->loadHTML($this->get($url)->assertOk()->getContent());
+            libxml_clear_errors();
+
+            $matching = 0;
+            foreach ($document->getElementsByTagName('form') as $form) {
+                if (preg_match($actionPattern, $form->getAttribute('action'))) {
+                    $matching++;
+                    $this->assertNotSame('', $form->getAttribute('data-confirm'), $form->getAttribute('action'));
+                }
+            }
+            $this->assertGreaterThan(0, $matching, "No form matching $actionPattern on $url; seed data changed?");
+        }
+    }
+
     public function test_hostile_names_render_as_inert_text_in_delete_confirmations(): void
     {
         Customer::query()->firstOrFail()->update(['name' => self::HOSTILE_NAME]);

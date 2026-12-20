@@ -49,7 +49,7 @@
                             @if($inst->status === 'paid')
                                 <div class="text-[11px] text-emerald-700 font-bold mt-1">✓ Paid</div>
                             @else
-                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1">
+                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1" data-confirm="Record ₹{{ number_format($inst->amount, 0) }} collected for this installment?">
                                     @csrf
                                     <button type="submit" class="bg-amber-600 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect ₹{{ number_format($inst->amount, 0) }}</button>
                                 </form>

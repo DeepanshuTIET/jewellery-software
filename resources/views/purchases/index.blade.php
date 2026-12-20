@@ -73,7 +73,7 @@
                             <td class="px-2 py-2 text-right text-rose-600 font-semibold">₹{{ number_format($due, 0) }}</td>
                             <td class="px-2 py-2 text-right whitespace-nowrap">
                                 @if($due > 0)
-                                    <form action="{{ route('suppliers.pay') }}" method="POST" class="inline-flex gap-1">
+                                    <form action="{{ route('suppliers.pay') }}" method="POST" class="inline-flex gap-1" data-confirm="Record a payment of {amount} to {{ $pi->supplier->name ?? 'the supplier' }} for bill {{ $pi->bill_no }}?">
                                         @csrf
                                         <input type="hidden" name="purchase_invoice_id" value="{{ $pi->id }}">
                                         <input type="hidden" name="method" value="bank_transfer">

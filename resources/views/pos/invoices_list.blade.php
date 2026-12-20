@@ -38,7 +38,7 @@
                             <td class="px-3 py-2 text-right space-x-2">
                                 <a href="{{ route('pos.invoice', $inv) }}" class="text-xs text-slate-600 hover:underline">Print</a>
                                 @if($inv->status !== 'cancelled')
-                                    <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline">
+                                    <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline" data-confirm="Cancel invoice {{ $inv->invoice_no }}? Its pieces go back into stock. This can't be undone.">
                                         @csrf
                                         <button type="submit" class="text-xs text-rose-600 hover:underline">Cancel</button>
                                     </form>

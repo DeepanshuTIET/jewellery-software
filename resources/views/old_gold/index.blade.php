@@ -86,7 +86,7 @@
                             <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @if($p->status !== 'refinery_transferred')
-                                    <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1">
+                                    <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1" data-confirm="Send {{ $p->receipt_no }} to the refinery? This can't be undone.">
                                         @csrf
                                         <input type="text" name="refinery_name" value="MMTC-PAMP" aria-label="Refinery for {{ $p->receipt_no }}" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
                                         <button type="submit" class="bg-slate-800 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
