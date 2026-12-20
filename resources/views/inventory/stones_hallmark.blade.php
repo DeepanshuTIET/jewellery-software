@@ -30,7 +30,7 @@
                     <x-input id="stone-cost" label="Cost ₹" type="number" min="0" step="1" inputmode="decimal" name="cost_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                     <x-input id="stone-price" label="Selling price ₹" type="number" min="0" step="1" inputmode="decimal" name="selling_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
-                <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg font-semibold">Add Stone to Vault</button>
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold">Add Stone to Vault</button>
             </form>
         </div>
 
@@ -49,13 +49,13 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($stones as $s)
+                        @forelse($stones as $s)
                             <tr>
                                 <td class="px-2 py-2 font-bold">{{ $s->stone_code }}</td>
                                 <td class="px-2 py-2">{{ $s->stone_type }} · {{ $s->carat_weight }}ct · {{ $s->color }}/{{ $s->clarity }}</td>
                                 <td class="px-2 py-2">{{ $s->certification_lab }} {{ $s->certificate_no }}</td>
-                                <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($s->selling_price, 0) }}</td>
-                                <td class="px-2 py-2 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100">{{ $s->status }}</span></td>
+                                <td class="px-2 py-2 text-right font-semibold">@inr($s->selling_price, 0)</td>
+                                <td class="px-2 py-2 text-center"><x-status-badge :status="$s->status" /></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
                                     <form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" data-confirm="Delete diamond/gemstone {{ $s->stone_code }}?">
                                         @csrf
@@ -64,7 +64,9 @@
                                     </form>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No stones in stock.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -96,7 +98,7 @@
                     <option value="received">Received from Center</option>
                     <option value="dispatched">Dispatched to Center</option>
                 </x-select>
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Save Hallmark Record</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Save Hallmark Record</button>
             </form>
         </div>
 
@@ -114,12 +116,12 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($hallmarks as $h)
+                        @forelse($hallmarks as $h)
                             <tr>
                                 <td class="px-2 py-2 font-medium">{{ $h->inventoryItem->item_code ?? '' }}</td>
                                 <td class="px-2 py-2">{{ $h->center_name }}</td>
                                 <td class="px-2 py-2 font-mono font-bold text-amber-700">{{ $h->huid ?? '-' }}</td>
-                                <td class="px-2 py-2 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">{{ ucfirst($h->status) }}</span></td>
+                                <td class="px-2 py-2 text-center"><x-status-badge :status="$h->status" /></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
                                     <form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" data-confirm="Delete hallmark record #{{ $h->id }}?">
                                         @csrf
@@ -128,7 +130,9 @@
                                     </form>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="5" class="px-3 py-6 text-center text-sm text-slate-500">No hallmarking records yet.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

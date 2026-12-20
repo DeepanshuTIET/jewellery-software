@@ -54,7 +54,7 @@
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex justify-end">
-                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2 rounded-lg text-xs transition">
+                <button type="submit" class="btn bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2 rounded-lg text-xs">
                     Save Business Profile & Settings
                 </button>
             </div>

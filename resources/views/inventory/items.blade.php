@@ -45,7 +45,7 @@
                     <x-input scope="inventory.store" id="item-stone-charge" label="Stone ₹" type="number" min="0" step="1" inputmode="decimal" name="stone_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input scope="inventory.store" id="item-diamond-charge" label="Diamond ₹" type="number" min="0" step="1" inputmode="decimal" name="diamond_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Register piece & generate barcode</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Register piece & generate barcode</button>
             </form>
         </div>
 
@@ -72,7 +72,7 @@
                     @endforeach
                 </x-select>
                 <x-input scope="inventory.transfer" id="transfer-notes" label="Notes" name="notes" class="border border-slate-300 rounded-lg px-3 py-2" />
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg">Transfer item</button>
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg">Transfer item</button>
             </form>
 
             <h3 class="text-xs font-semibold text-slate-600 uppercase mt-5 mb-2">Consumable Reorder Alerts</h3>
@@ -108,7 +108,7 @@
                 </x-select>
                 <x-input scope="inventory.adjust" id="adjust-weight" label="Corrected net weight (g, optional)" type="number" min="0" step="0.001" inputmode="decimal" name="new_weight" class="border border-slate-300 rounded-lg px-3 py-2" />
                 <x-input scope="inventory.adjust" id="adjust-reason" label="Reason" name="reason" required placeholder="e.g. Monthly audit" class="border border-slate-300 rounded-lg px-3 py-2" />
-                <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg">Record adjustment</button>
+                <button type="submit" class="btn w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg">Record adjustment</button>
             </form>
         </div>
     </div>
@@ -131,7 +131,7 @@
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ ucfirst($st) }}</option>
                     @endforeach
                 </select>
-                <button class="bg-slate-800 text-white px-3 py-1.5 rounded-lg">Filter</button>
+                <button class="btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg">Filter</button>
             </form>
         </div>
 
@@ -149,7 +149,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($items as $it)
+                    @forelse($items as $it)
                         <tr>
                             <td class="px-3 py-2">
                                 <div class="font-bold text-xs text-slate-900">{{ $it->item_code }}</div>
@@ -166,7 +166,7 @@
                             </td>
                             <td class="px-3 py-2 font-mono text-xs">{{ $it->huid ?? '-' }}</td>
                             <td class="px-3 py-2 text-center">
-                                <span class="px-2 py-0.5 text-xs rounded-full {{ $it->status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700' }}">{{ ucfirst($it->status) }}</span>
+                                <x-status-badge :status="$it->status" />
                             </td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" data-confirm="Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?">
@@ -176,7 +176,9 @@
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="7" class="px-3 py-6 text-center text-sm text-slate-500">No pieces registered yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

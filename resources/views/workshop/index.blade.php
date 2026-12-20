@@ -29,7 +29,7 @@
                     <x-input scope="workshop.mfg.store" id="mfg-labour" label="Labour ₹" type="number" min="0" step="1" inputmode="decimal" name="labour_charge" class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input scope="workshop.mfg.store" id="mfg-expected" label="Expected date" type="date" name="expected_date" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <button type="submit" class="w-full bg-amber-600 text-white py-2 rounded-lg font-semibold">Issue Metal & Start Job</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Issue Metal & Start Job</button>
             </form>
         </div>
 
@@ -54,7 +54,7 @@
                     <x-input scope="workshop.custom.store" id="custom-amount" label="Est. amount ₹" type="number" min="0" step="1" inputmode="decimal" name="estimated_amount" required class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input scope="workshop.custom.store" id="custom-advance" label="Advance ₹" type="number" min="0" step="1" inputmode="decimal" name="advance_paid" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg font-semibold">Create Custom Order</button>
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold">Create Custom Order</button>
             </form>
         </div>
 
@@ -78,7 +78,7 @@
                     <option value="">Not assigned</option>
                     @foreach($artisans as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach
                 </x-select>
-                <button type="submit" class="w-full bg-slate-800 text-white py-2 rounded-lg font-semibold">Log Repair Job</button>
+                <button type="submit" class="btn w-full bg-slate-800 hover:bg-slate-900 text-white py-2 rounded-lg font-semibold">Log Repair Job</button>
             </form>
         </div>
     </div>
@@ -88,9 +88,9 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Manufacturing Job Work</h3>
             <div class="space-y-3 text-xs">
-                @foreach($manufacturingOrders as $m)
+                @forelse($manufacturingOrders as $m)
                     <div class="border border-slate-200 rounded-lg p-3">
-                        <div class="flex justify-between font-bold"><span>{{ $m->job_no }}</span><span class="text-amber-700">{{ $m->stage }}</span></div>
+                        <div class="flex justify-between font-bold"><span>{{ $m->job_no }}</span><x-status-badge :status="$m->stage" /></div>
                         <div class="font-medium mt-0.5">{{ $m->design_name }} ({{ $m->purity }})</div>
                         <div class="text-slate-500">Issued: {{ $m->issued_weight }}g · Artisan: {{ $m->artisan->name ?? '-' }}</div>
                         <div class="mt-2 flex items-center gap-1">
@@ -101,7 +101,7 @@
                                         <option value="{{ $st }}" {{ $m->stage === $st ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="bg-slate-800 text-white px-2 py-1 rounded">Update</button>
+                                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded">Update</button>
                             </form>
                             <form action="{{ route('workshop.mfg.destroy', $m) }}" method="POST" class="inline" data-confirm="Delete manufacturing order {{ $m->job_no }}?">
                                 @csrf
@@ -110,18 +110,20 @@
                             </form>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No manufacturing jobs.</p>
+                @endforelse
             </div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Custom Jewellery Orders</h3>
             <div class="space-y-3 text-xs">
-                @foreach($customOrders as $co)
+                @forelse($customOrders as $co)
                     <div class="border border-slate-200 rounded-lg p-3">
-                        <div class="flex justify-between font-bold"><span>{{ $co->order_no }}</span><span class="text-amber-700 uppercase">{{ $co->status }}</span></div>
+                        <div class="flex justify-between font-bold"><span>{{ $co->order_no }}</span><x-status-badge :status="$co->status" /></div>
                         <div class="font-medium mt-0.5">{{ $co->title }}</div>
-                        <div class="text-slate-500">{{ $co->customer->name ?? '' }} · Est: ₹{{ number_format($co->estimated_amount, 0) }} (Adv: ₹{{ number_format($co->advance_paid, 0) }})</div>
+                        <div class="text-slate-500">{{ $co->customer->name ?? '' }} · Est: @inr($co->estimated_amount, 0) (Adv: @inr($co->advance_paid, 0))</div>
                         <div class="mt-2 flex items-center gap-1">
                             <form action="{{ route('workshop.custom.status', $co) }}" method="POST" class="flex gap-1 flex-1">
                                 @csrf
@@ -130,7 +132,7 @@
                                         <option value="{{ $st }}" {{ $co->status === $st ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="bg-slate-800 text-white px-2 py-1 rounded">Save</button>
+                                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded">Save</button>
                             </form>
                             <form action="{{ route('workshop.custom.destroy', $co) }}" method="POST" class="inline" data-confirm="Delete custom order {{ $co->order_no }}?">
                                 @csrf
@@ -139,18 +141,20 @@
                             </form>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No custom orders.</p>
+                @endforelse
             </div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Repair & Service Jobs</h3>
             <div class="space-y-3 text-xs">
-                @foreach($repairJobs as $rj)
+                @forelse($repairJobs as $rj)
                     <div class="border border-slate-200 rounded-lg p-3">
-                        <div class="flex justify-between font-bold"><span>{{ $rj->job_no }}</span><span class="text-emerald-700 uppercase">{{ $rj->status }}</span></div>
+                        <div class="flex justify-between font-bold"><span>{{ $rj->job_no }}</span><x-status-badge :status="$rj->status" /></div>
                         <div class="font-medium mt-0.5">{{ $rj->item_description }}</div>
-                        <div class="text-slate-500">{{ $rj->customer->name ?? '' }} · Wt: {{ $rj->receiving_weight }}g · ₹{{ number_format($rj->repair_charges, 0) }}</div>
+                        <div class="text-slate-500">{{ $rj->customer->name ?? '' }} · Wt: {{ $rj->receiving_weight }}g · @inr($rj->repair_charges, 0)</div>
                         <div class="mt-2 flex items-center gap-1">
                             <form action="{{ route('workshop.repair.status', $rj) }}" method="POST" class="flex gap-1 flex-1">
                                 @csrf
@@ -159,7 +163,7 @@
                                         <option value="{{ $st }}" {{ $rj->status === $st ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="bg-slate-800 text-white px-2 py-1 rounded">Save</button>
+                                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded">Save</button>
                             </form>
                             <form action="{{ route('workshop.repair.destroy', $rj) }}" method="POST" class="inline" data-confirm="Delete repair job {{ $rj->job_no }}?">
                                 @csrf
@@ -168,7 +172,9 @@
                             </form>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No repair jobs.</p>
+                @endforelse
             </div>
         </div>
     </div>

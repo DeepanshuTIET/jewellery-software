@@ -75,7 +75,7 @@
                         @php $active = request()->routeIs(...(array) $pattern); @endphp
                         <a href="{{ route($routeName) }}"
                            @if($active) aria-current="page" @endif
-                           class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ $active ? 'bg-amber-500/15 text-amber-300 font-medium' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white' }}">
+                           class="btn flex items-center gap-2.5 px-3 py-2 rounded-lg {{ $active ? 'bg-amber-500/15 text-amber-300 font-medium' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white' }}">
                             <x-icon :name="$icon" class="w-[18px] h-[18px]" />
                             <span>{{ $label }}</span>
                         </a>
@@ -103,7 +103,7 @@
             <h1 class="flex-1 min-w-0 truncate text-base sm:text-lg font-semibold text-slate-800">@yield('header', 'Dashboard')</h1>
 
             <div class="flex items-center gap-2 sm:gap-4 text-xs">
-                <a href="{{ route('pos.index') }}" class="bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-3.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">+ New bill</a>
+                <a href="{{ route('pos.index') }}" class="btn bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap">+ New bill</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="text-slate-500 hover:text-slate-800 font-medium px-2 py-1">Logout</button>
@@ -123,7 +123,7 @@
                class="order-last md:order-none basis-full md:basis-auto flex items-center justify-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-xs text-amber-900 font-medium whitespace-nowrap overflow-x-auto hover:bg-amber-100">
                 @foreach($tickerRates as $metal => $rate)
                     @unless($loop->first)<span class="text-amber-300" aria-hidden="true">|</span>@endunless
-                    <span>{{ $metal }}: {{ $rate > 0 ? '₹'.number_format($rate, 0).'/g' : 'Not set' }}</span>
+                    <span>{{ $metal }}: @if($rate > 0)@inr($rate, 0)/g @else Not set @endif</span>
                 @endforeach
             </a>
         </header>

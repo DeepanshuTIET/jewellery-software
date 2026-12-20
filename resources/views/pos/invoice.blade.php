@@ -10,7 +10,7 @@
             <a href="{{ route('pos.invoice', ['invoice' => $invoice, 'format' => 'thermal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-medium {{ $format === 'thermal' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300' }}">80mm Thermal Receipt</a>
         </div>
         <div class="flex gap-2">
-            <button type="button" data-print class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">🖨️ Print Invoice</button>
+            <button type="button" data-print class="btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">🖨️ Print Invoice</button>
             <a href="{{ route('pos.index') }}" class="bg-white border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium">← Back to POS</a>
         </div>
     </div>
@@ -58,10 +58,10 @@
                                 @endif
                             </td>
                             <td class="py-2 px-2 text-right">{{ number_format($item->net_weight, 3) }}g</td>
-                            <td class="py-2 px-2 text-right">₹{{ number_format($item->metal_rate, 0) }}</td>
-                            <td class="py-2 px-2 text-right">₹{{ number_format($item->making_charge_amount, 2) }}</td>
-                            <td class="py-2 px-2 text-right">₹{{ number_format($item->gst_amount, 2) }}</td>
-                            <td class="py-2 px-2 text-right font-semibold">₹{{ number_format($item->line_total, 2) }}</td>
+                            <td class="py-2 px-2 text-right">@inr($item->metal_rate, 0)</td>
+                            <td class="py-2 px-2 text-right">@inr($item->making_charge_amount, 2)</td>
+                            <td class="py-2 px-2 text-right">@inr($item->gst_amount, 2)</td>
+                            <td class="py-2 px-2 text-right font-semibold">@inr($item->line_total, 2)</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -76,35 +76,35 @@
             $fullLabel = $gstRate !== null ? ' ('.$gstRate.'%)' : '';
         @endphp
         <div class="border-t border-slate-300 pt-3 space-y-1 text-xs max-w-xs ml-auto">
-            <div class="flex justify-between"><span>Taxable Subtotal:</span><span>₹{{ number_format($invoice->subtotal, 2) }}</span></div>
+            <div class="flex justify-between"><span>Taxable Subtotal:</span><span>@inr($invoice->subtotal, 2)</span></div>
             @if($invoice->discount_amount > 0)
-                <div class="flex justify-between"><span>Invoice Discount:</span><span>- ₹{{ number_format($invoice->discount_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>Invoice Discount:</span><span>- @inr($invoice->discount_amount, 2)</span></div>
             @endif
             @if($invoice->cgst_amount > 0)
-                <div class="flex justify-between"><span>CGST{{ $splitLabel }}:</span><span>₹{{ number_format($invoice->cgst_amount, 2) }}</span></div>
-                <div class="flex justify-between"><span>SGST{{ $splitLabel }}:</span><span>₹{{ number_format($invoice->sgst_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>CGST{{ $splitLabel }}:</span><span>@inr($invoice->cgst_amount, 2)</span></div>
+                <div class="flex justify-between"><span>SGST{{ $splitLabel }}:</span><span>@inr($invoice->sgst_amount, 2)</span></div>
             @endif
             @if($invoice->igst_amount > 0)
-                <div class="flex justify-between"><span>IGST{{ $fullLabel }}:</span><span>₹{{ number_format($invoice->igst_amount, 2) }}</span></div>
+                <div class="flex justify-between"><span>IGST{{ $fullLabel }}:</span><span>@inr($invoice->igst_amount, 2)</span></div>
             @endif
             @if((float) $invoice->round_off !== 0.0)
-                <div class="flex justify-between"><span>Round Off:</span><span>₹{{ number_format($invoice->round_off, 2) }}</span></div>
+                <div class="flex justify-between"><span>Round Off:</span><span>@inr($invoice->round_off, 2)</span></div>
             @endif
             @if($invoice->old_gold_deduction > 0)
-                <div class="flex justify-between text-emerald-700"><span>Old Gold Exchange:</span><span>- ₹{{ number_format($invoice->old_gold_deduction, 2) }}</span></div>
+                <div class="flex justify-between text-emerald-700"><span>Old Gold Exchange:</span><span>- @inr($invoice->old_gold_deduction, 2)</span></div>
             @endif
             @if($invoice->advance_adjusted > 0)
-                <div class="flex justify-between text-emerald-700"><span>Advance Adjusted:</span><span>- ₹{{ number_format($invoice->advance_adjusted, 2) }}</span></div>
+                <div class="flex justify-between text-emerald-700"><span>Advance Adjusted:</span><span>- @inr($invoice->advance_adjusted, 2)</span></div>
             @endif
             @if($invoice->scheme_adjusted > 0)
-                <div class="flex justify-between text-emerald-700"><span>Scheme Adjusted:</span><span>- ₹{{ number_format($invoice->scheme_adjusted, 2) }}</span></div>
+                <div class="flex justify-between text-emerald-700"><span>Scheme Adjusted:</span><span>- @inr($invoice->scheme_adjusted, 2)</span></div>
             @endif
             <div class="flex justify-between text-base font-bold border-t border-slate-300 pt-1.5">
-                <span>Grand Total:</span><span>₹{{ number_format($invoice->grand_total, 2) }}</span>
+                <span>Grand Total:</span><span>@inr($invoice->grand_total, 2)</span>
             </div>
-            <div class="flex justify-between text-slate-600"><span>Paid:</span><span>₹{{ number_format($invoice->paid_amount, 2) }}</span></div>
+            <div class="flex justify-between text-slate-600"><span>Paid:</span><span>@inr($invoice->paid_amount, 2)</span></div>
             @if($invoice->balance_due > 0)
-                <div class="flex justify-between text-rose-600 font-semibold"><span>Balance Due:</span><span>₹{{ number_format($invoice->balance_due, 2) }}</span></div>
+                <div class="flex justify-between text-rose-600 font-semibold"><span>Balance Due:</span><span>@inr($invoice->balance_due, 2)</span></div>
             @endif
         </div>
 

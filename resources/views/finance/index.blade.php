@@ -8,25 +8,25 @@
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">Total Sales Revenue</div>
-            <div class="text-xl font-bold text-emerald-700 mt-1">₹{{ number_format($totalSales, 0) }}</div>
+            <div class="text-xl font-bold text-emerald-700 mt-1">@inr($totalSales, 0)</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">Making Charge Income</div>
-            <div class="text-xl font-bold text-amber-700 mt-1">₹{{ number_format($totalMakingRevenue, 0) }}</div>
+            <div class="text-xl font-bold text-amber-700 mt-1">@inr($totalMakingRevenue, 0)</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">Total Purchases & Expenses</div>
-            <div class="text-xl font-bold text-slate-900 mt-1">₹{{ number_format($totalPurchases + $totalExpenses, 0) }}</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">@inr($totalPurchases + $totalExpenses, 0)</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">Output GST (CGST+SGST+IGST)</div>
-            <div class="text-xl font-bold text-slate-900 mt-1">₹{{ number_format($totalCgst + $totalSgst + $totalIgst, 0) }}</div>
-            <div class="text-[11px] text-slate-400">Input GST: ₹{{ number_format($inputGst, 0) }}</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">@inr($totalCgst + $totalSgst + $totalIgst, 0)</div>
+            <div class="text-[11px] text-slate-400">Input GST: @inr($inputGst, 0)</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500">Receivables / Payables</div>
-            <div class="text-sm font-bold text-slate-800 mt-1">Rec: ₹{{ number_format($netReceivables, 0) }}</div>
-            <div class="text-xs text-rose-600 font-semibold">Pay: ₹{{ number_format($netPayables, 0) }}</div>
+            <div class="text-sm font-bold text-slate-800 mt-1">Rec: @inr($netReceivables, 0)</div>
+            <div class="text-xs text-rose-600 font-semibold">Pay: @inr($netPayables, 0)</div>
         </div>
     </div>
 
@@ -48,7 +48,7 @@
                         <x-input scope="finance.vouchers.store" id="voucher-date" label="Date" type="date" name="voucher_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                     </div>
                     <x-input scope="finance.vouchers.store" id="voucher-narration" label="Narration" type="text" name="narration" required class="border border-slate-300 rounded-lg px-3 py-2" />
-                    <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg">Post Voucher</button>
+                    <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg">Post Voucher</button>
                 </form>
             </div>
 
@@ -65,7 +65,7 @@
                         <x-select scope="finance.expenses.store" id="expense-paid-via" label="Paid via" name="paid_via" class="border border-slate-300 rounded-lg px-2 py-2"><option value="cash">Cash</option><option value="bank">Bank</option><option value="upi">UPI</option></x-select>
                     </div>
                     <x-input scope="finance.expenses.store" id="expense-description" label="Description" type="text" name="description" required class="border border-slate-300 rounded-lg px-3 py-2" />
-                    <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Save Expense</button>
+                    <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Save Expense</button>
                 </form>
             </div>
         </div>
@@ -78,14 +78,16 @@
                     <table class="w-full text-xs">
                         <thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-2 text-left">Code</th><th class="px-3 py-2 text-left">Account Name</th><th class="px-3 py-2 text-left">Type</th><th class="px-3 py-2 text-right">Balance</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
-                            @foreach($accounts as $acc)
+                            @forelse($accounts as $acc)
                                 <tr>
                                     <td class="px-3 py-2 font-mono">{{ $acc->code }}</td>
                                     <td class="px-3 py-2 font-semibold">{{ $acc->name }}</td>
                                     <td class="px-3 py-2 uppercase text-slate-500">{{ $acc->type }}</td>
-                                    <td class="px-3 py-2 text-right font-bold">₹{{ number_format($acc->balance, 2) }}</td>
+                                    <td class="px-3 py-2 text-right font-bold">@inr($acc->balance, 2)</td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="4" class="px-3 py-6 text-center text-sm text-slate-500">No accounts yet.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -97,12 +99,12 @@
                     <table class="w-full text-xs">
                         <thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-2 py-2 text-left">Voucher #</th><th class="px-2 py-2 text-left">Type</th><th class="px-2 py-2 text-left">Narration</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-right">Action</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
-                            @foreach($vouchers as $v)
+                            @forelse($vouchers as $v)
                                 <tr>
                                     <td class="px-2 py-2 font-bold">{{ $v->voucher_no }}</td>
                                     <td class="px-2 py-2 uppercase">{{ $v->type }}</td>
                                     <td class="px-2 py-2">{{ $v->narration }}</td>
-                                    <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($v->amount, 2) }}</td>
+                                    <td class="px-2 py-2 text-right font-semibold">@inr($v->amount, 2)</td>
                                     <td class="px-2 py-2 text-right whitespace-nowrap">
                                         <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }}?">
                                             @csrf
@@ -111,7 +113,9 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="5" class="px-3 py-6 text-center text-sm text-slate-500">No vouchers yet.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -121,12 +125,12 @@
                     <table class="w-full text-xs">
                         <thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-left">Category</th><th class="px-2 py-2 text-left">Description</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-right">Action</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
-                            @foreach($expenses as $e)
+                            @forelse($expenses as $e)
                                 <tr>
                                     <td class="px-2 py-2 text-slate-500">{{ $e->expense_date->format('d M Y') }}</td>
                                     <td class="px-2 py-2 font-medium">{{ $e->category }} ({{ $e->paid_via }})</td>
                                     <td class="px-2 py-2">{{ $e->description }}</td>
-                                    <td class="px-2 py-2 text-right font-semibold text-rose-600">₹{{ number_format($e->amount, 2) }}</td>
+                                    <td class="px-2 py-2 text-right font-semibold text-rose-600">@inr($e->amount, 2)</td>
                                     <td class="px-2 py-2 text-right whitespace-nowrap">
                                         <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" data-confirm="Delete expense {{ $e->category }}?">
                                             @csrf
@@ -135,7 +139,9 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="5" class="px-3 py-6 text-center text-sm text-slate-500">No expenses recorded yet.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

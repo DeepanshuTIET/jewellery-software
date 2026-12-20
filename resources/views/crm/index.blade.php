@@ -30,7 +30,7 @@
                     <x-input id="customer-credit-limit" label="Credit limit ₹" type="number" min="0" inputmode="decimal" name="credit_limit" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <x-input id="customer-address" label="Address" name="address" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Customer</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Customer</button>
             </form>
         </div>
 
@@ -106,7 +106,7 @@
                     <x-textarea id="campaign-message" label="Message (supports {name}, {occasion})" name="message" x-model="message" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
                 </div>
 
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition">
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">
                     🚀 Dispatch Campaign
                 </button>
             </form>
@@ -169,7 +169,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1 shadow-xs transition" title="Open WhatsApp Chat with pre-filled greeting">
+                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1 shadow-xs" title="Open WhatsApp Chat with pre-filled greeting">
                                     <span>💬</span> WhatsApp
                                 </a>
                                 <form action="{{ route('crm.campaigns.direct') }}" method="POST" class="inline">
@@ -178,7 +178,7 @@
                                     <input type="hidden" name="occasion" value="{{ $evt['type'] }}">
                                     <input type="hidden" name="channel" value="sms">
                                     <input type="hidden" name="message" value="{{ $greetingText }}">
-                                    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px] transition">SMS</button>
+                                    <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px]">SMS</button>
                                 </form>
                             </div>
                         </div>
@@ -220,7 +220,7 @@
             <h2 class="text-base font-semibold text-slate-800">Customer Directory & Lifetime Value</h2>
             <form method="GET" class="flex gap-2 text-xs">
                 <input type="search" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Name or phone" class="border border-slate-300 rounded-lg px-3 py-1.5">
-                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg">Search</button>
+                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg">Search</button>
             </form>
         </div>
         <div class="table-scroll">
@@ -237,7 +237,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($customers as $c)
+                    @forelse($customers as $c)
                         <tr>
                             <td class="px-3 py-2">
                                 <a href="{{ route('crm.show', $c) }}" class="font-semibold text-amber-700 hover:underline">{{ $c->name }}</a>
@@ -245,9 +245,9 @@
                             </td>
                             <td class="px-3 py-2"><span class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 uppercase font-semibold">{{ $c->group_tier }}</span></td>
                             <td class="px-3 py-2 text-right">{{ $c->invoices_count }}</td>
-                            <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($c->invoices_sum_grand_total ?? 0, 0) }}</td>
+                            <td class="px-3 py-2 text-right font-semibold">@inr($c->invoices_sum_grand_total ?? 0, 0)</td>
                             <td class="px-3 py-2 text-right font-semibold text-emerald-700">{{ $c->loyalty_points }} pts</td>
-                            <td class="px-3 py-2 text-right text-rose-600">₹{{ number_format($c->outstanding_balance, 0) }}</td>
+                            <td class="px-3 py-2 text-right text-rose-600">@inr($c->outstanding_balance, 0)</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" data-confirm="Delete customer {{ $c->name }}?">
                                     @csrf
@@ -256,7 +256,9 @@
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="7" class="px-3 py-6 text-center text-sm text-slate-500">No customers yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

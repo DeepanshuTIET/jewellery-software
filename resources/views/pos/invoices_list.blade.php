@@ -9,7 +9,7 @@
             <h2 class="text-base font-semibold text-slate-800">All Invoices</h2>
             <form method="GET" class="flex gap-2">
                 <input type="search" name="search" value="{{ request('search') }}" aria-label="Search invoices" placeholder="Invoice #" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
-                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Search</button>
+                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs">Search</button>
             </form>
         </div>
 
@@ -26,14 +26,14 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($invoices as $inv)
+                    @forelse($invoices as $inv)
                         <tr>
                             <td class="px-3 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
                             <td class="px-3 py-2 text-xs text-slate-500">{{ $inv->billed_at->format('d M Y') }}</td>
                             <td class="px-3 py-2">{{ $inv->customer->name ?? 'Walk-in' }}</td>
-                            <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
+                            <td class="px-3 py-2 text-right font-semibold">@inr($inv->grand_total, 2)</td>
                             <td class="px-3 py-2 text-center">
-                                <span class="px-2 py-0.5 text-xs rounded-full {{ $inv->status === 'paid' ? 'bg-emerald-100 text-emerald-700' : ($inv->status === 'cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">{{ ucfirst($inv->status) }}</span>
+                                <x-status-badge :status="$inv->status" />
                             </td>
                             <td class="px-3 py-2 text-right space-x-2">
                                 <a href="{{ route('pos.invoice', $inv) }}" class="text-xs text-slate-600 hover:underline">Print</a>
@@ -50,7 +50,9 @@
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No invoices yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -64,7 +66,7 @@
                 @csrf
                 <x-select id="return-invoice" label="Original invoice" name="invoice_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
                     @foreach($invoices as $inv)
-                        <option value="{{ $inv->id }}">{{ $inv->invoice_no }} — ₹{{ number_format($inv->grand_total, 0) }}</option>
+                        <option value="{{ $inv->id }}">{{ $inv->invoice_no }} — @inr($inv->grand_total, 0)</option>
                     @endforeach
                 </x-select>
                 <div class="grid grid-cols-2 gap-2">
@@ -84,7 +86,7 @@
                     <x-input id="return-refund" label="Refund ₹" type="number" min="0" step="0.01" inputmode="decimal" name="refund_amount" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <x-input id="return-reason" label="Reason" name="reason" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-                <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg text-xs font-semibold">Submit Return</button>
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-2 rounded-lg text-xs font-semibold">Submit Return</button>
             </form>
         </div>
 
@@ -98,7 +100,7 @@
                             <div class="text-slate-500">{{ $ret->invoice->invoice_no ?? '' }} · {{ $ret->reason }}</div>
                         </div>
                         <div class="text-right flex items-center gap-2">
-                            <span class="font-semibold">₹{{ number_format($ret->refund_amount, 0) }}</span>
+                            <span class="font-semibold">@inr($ret->refund_amount, 0)</span>
                             <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" data-confirm="Delete return record {{ $ret->return_no }}?">
                                 @csrf
                                 @method('DELETE')

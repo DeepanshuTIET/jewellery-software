@@ -19,20 +19,20 @@
                 <x-input id="scheme-bonus" label="Maturity bonus ₹" type="number" min="0" inputmode="decimal" name="bonus_amount" value="5000" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 <x-input id="scheme-start" label="Start date" type="date" name="start_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
             </div>
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Enroll & Generate Installments</button>
+            <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Enroll & Generate Installments</button>
         </form>
     </div>
 
     <div class="lg:col-span-2 space-y-4">
-        @foreach($schemes as $scheme)
+        @forelse($schemes as $scheme)
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
                     <div>
                         <div class="font-bold text-slate-900">{{ $scheme->scheme_no }} — {{ $scheme->scheme_name }}</div>
-                        <div class="text-xs text-slate-500">{{ $scheme->customer->name ?? '' }} · ₹{{ number_format($scheme->monthly_amount, 0) }}/mo × {{ $scheme->duration_months }} mos · Bonus: ₹{{ number_format($scheme->bonus_amount, 0) }}</div>
+                        <div class="text-xs text-slate-500">{{ $scheme->customer->name ?? '' }} · @inr($scheme->monthly_amount, 0)/mo × {{ $scheme->duration_months }} mos · Bonus: @inr($scheme->bonus_amount, 0)</div>
                     </div>
                     <div class="text-right">
-                        <div class="text-sm font-bold text-emerald-700">Paid: ₹{{ number_format($scheme->total_paid, 0) }}</div>
+                        <div class="text-sm font-bold text-emerald-700">Paid: @inr($scheme->total_paid, 0)</div>
                         <div class="text-[11px] text-slate-400">Matures: {{ $scheme->maturity_date->format('d M Y') }}</div>
                         <form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" data-confirm="Delete scheme {{ $scheme->scheme_no }} and all installment records?">
                             @csrf
@@ -49,16 +49,18 @@
                             @if($inst->status === 'paid')
                                 <div class="text-[11px] text-emerald-700 font-bold mt-1">✓ Paid</div>
                             @else
-                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1" data-confirm="Record ₹{{ number_format($inst->amount, 0) }} collected for this installment?">
+                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1" data-confirm="Record @inr($inst->amount, 0) collected for this installment?">
                                     @csrf
-                                    <button type="submit" class="bg-amber-600 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect ₹{{ number_format($inst->amount, 0) }}</button>
+                                    <button type="submit" class="btn bg-amber-600 hover:bg-amber-700 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect @inr($inst->amount, 0)</button>
                                 </form>
                             @endif
                         </div>
                     @endforeach
                 </div>
             </div>
-        @endforeach
+        @empty
+            <p class="py-4 text-center text-sm text-slate-500">No schemes enrolled yet.</p>
+        @endforelse
     </div>
 </div>
 @endsection

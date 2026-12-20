@@ -29,7 +29,7 @@
                     <x-input id="staff-commission" label="Commission %" type="number" min="0" step="0.1" inputmode="decimal" name="commission_rate" class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input id="staff-target" label="Monthly target ₹" type="number" min="0" inputmode="decimal" name="monthly_target" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
-                <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Add Staff</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Staff</button>
             </form>
         </div>
 
@@ -42,7 +42,7 @@
                     <x-select id="attendance-shift" label="Shift" name="shift" class="border border-slate-300 rounded-lg px-2 py-2"><option value="general">General Shift</option><option value="morning">Morning</option><option value="evening">Evening</option></x-select>
                     <x-select id="attendance-status" label="Status" name="status" class="border border-slate-300 rounded-lg px-2 py-2"><option value="present">Present</option><option value="half_day">Half Day</option><option value="absent">Absent</option></x-select>
                 </div>
-                <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg">Mark Attendance</button>
+                <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg">Mark Attendance</button>
             </form>
         </div>
     </div>
@@ -55,13 +55,13 @@
                     <tr><th class="px-3 py-2 text-left">Emp Code / Name</th><th class="px-3 py-2 text-left">Role & Branch</th><th class="px-3 py-2 text-right">Salary</th><th class="px-3 py-2 text-right">Comm %</th><th class="px-3 py-2 text-right">Target</th><th class="px-3 py-2 text-right">Action</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($users as $u)
+                    @forelse($users as $u)
                         <tr>
                             <td class="px-3 py-2"><div class="font-semibold">{{ $u->name }}</div><div class="text-slate-400">{{ $u->employee_code }} · {{ $u->email }}</div></td>
                             <td class="px-3 py-2 capitalize">{{ $u->role }} · {{ $u->branch->code ?? 'HQ' }}</td>
-                            <td class="px-3 py-2 text-right">₹{{ number_format($u->salary, 0) }}</td>
+                            <td class="px-3 py-2 text-right">@inr($u->salary, 0)</td>
                             <td class="px-3 py-2 text-right">{{ $u->commission_rate }}%</td>
-                            <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($u->monthly_target, 0) }}</td>
+                            <td class="px-3 py-2 text-right font-semibold">@inr($u->monthly_target, 0)</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @if(auth()->id() !== $u->id)
                                     <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" data-confirm="Delete employee {{ $u->name }}?">
@@ -74,7 +74,9 @@
                                 @endif
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No staff yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -84,7 +86,7 @@
             @forelse($attendances as $att)
                 <div class="border rounded-lg p-2 flex justify-between">
                     <span>{{ $att->user->name ?? '' }}</span>
-                    <span class="font-semibold text-emerald-700 uppercase">{{ $att->status }}</span>
+                    <x-status-badge :status="$att->status" />
                 </div>
             @empty
                 <div class="text-slate-400 col-span-3">No attendance marked today yet.</div>

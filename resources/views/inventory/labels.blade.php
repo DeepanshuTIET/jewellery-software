@@ -6,11 +6,11 @@
 <div class="space-y-4">
     <div class="no-print flex items-center justify-between">
         <p class="text-sm text-slate-600">Bulk jewellery hang-tags with Item Code, Barcode, Purity, Gross/Net Weight, and HUID.</p>
-        <button type="button" data-print class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">🖨️ Print All Tags</button>
+        <button type="button" data-print class="btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">🖨️ Print All Tags</button>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        @foreach($items as $item)
+        @forelse($items as $item)
             <div class="bg-white border-2 border-dashed border-slate-300 rounded-xl p-3.5 text-xs space-y-1.5">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">
                     <span class="font-bold text-slate-900">{{ strtoupper($businessName ?? 'JEWELERP') }}</span>
@@ -33,7 +33,9 @@
                     </div>
                 </div>
             </div>
-        @endforeach
+        @empty
+            <p class="col-span-full py-6 text-center text-sm text-slate-500">No pieces to label yet.</p>
+        @endforelse
     </div>
 </div>
 @endsection

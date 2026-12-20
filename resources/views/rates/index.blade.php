@@ -31,7 +31,7 @@
         @foreach($currentRates as $label => $val)
             <div class="bg-white rounded-xl border border-amber-200/80 p-3.5 shadow-xs">
                 <div class="text-xs font-medium text-slate-500">{{ $label }}</div>
-                <div class="text-lg font-bold text-amber-700 mt-1">₹{{ number_format($val, 2) }}</div>
+                <div class="text-lg font-bold mt-1 {{ $val > 0 ? 'text-amber-700' : 'text-slate-400' }}">@if($val > 0)@inr($val, 2)@else Not set @endif</div>
                 <div class="text-[11px] text-slate-400">per gram</div>
             </div>
         @endforeach
@@ -74,17 +74,19 @@
                     Auto-calculate 22K, 20K, 18K, 14K, 9K when entering 24K Gold
                 </label>
                 <x-input id="rate-notes" label="Notes" name="notes" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Morning IBJA opening rate" />
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg text-sm">Publish Rate</button>
+                <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg text-sm">Publish Rate</button>
             </form>
 
             <h3 class="text-sm font-semibold text-slate-800 mt-6 mb-2">Diamond Pricing Config</h3>
             <div class="space-y-2 text-xs">
-                @foreach($diamondConfigs as $dc)
+                @forelse($diamondConfigs as $dc)
                     <div class="flex justify-between border-b border-slate-100 pb-1.5">
                         <span>{{ $dc->shape }} · {{ $dc->cut }} · {{ $dc->color }}/{{ $dc->clarity }}</span>
-                        <span class="font-semibold">₹{{ number_format($dc->rate_per_carat, 0) }}/ct</span>
+                        <span class="font-semibold">@inr($dc->rate_per_carat, 0)/ct</span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-2 text-slate-500">No diamond rates configured.</p>
+                @endforelse
             </div>
         </div>
 
@@ -104,30 +106,32 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($rates as $r)
+                        @forelse($rates as $r)
                             <tr>
                                 <td class="px-3 py-2 text-xs text-slate-600">{{ $r->effective_at->format('d M Y, h:i A') }}</td>
                                 <td class="px-3 py-2 text-xs">{{ $r->branch->name ?? 'Global' }}</td>
                                 <td class="px-3 py-2 font-medium">{{ $r->metal_type }} {{ $r->purity }}</td>
-                                <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($r->rate_per_gram, 2) }}</td>
+                                <td class="px-3 py-2 text-right font-semibold">@inr($r->rate_per_gram, 2)</td>
                                 <td class="px-3 py-2 text-center">
-                                    <span class="px-2 py-0.5 text-xs rounded-full {{ $r->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">{{ ucfirst($r->status) }}</span>
+                                    <x-status-badge :status="$r->status" />
                                 </td>
                                 <td class="px-3 py-2 text-right space-x-1 whitespace-nowrap">
                                     @if($r->status === 'pending')
                                         <form action="{{ route('rates.approve', $r) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded hover:bg-emerald-700">Approve</button>
+                                            <button type="submit" class="btn text-xs bg-emerald-600 text-white px-2 py-0.5 rounded hover:bg-emerald-700">Approve</button>
                                         </form>
                                     @endif
-                                    <form action="{{ route('rates.destroy', $r) }}" method="POST" class="inline" data-confirm="Delete this rate entry ({{ $r->metal_type }} {{ $r->purity }} @ ₹{{ $r->rate_per_gram }})?">
+                                    <form action="{{ route('rates.destroy', $r) }}" method="POST" class="inline" data-confirm="Delete this rate entry ({{ $r->metal_type }} {{ $r->purity }} @ @inr($r->rate_per_gram, 2))?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition">Delete</button>
                                     </form>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No rate updates yet.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

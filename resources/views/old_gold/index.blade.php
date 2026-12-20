@@ -55,7 +55,7 @@
                 <input type="checkbox" name="customer_declaration" value="1" checked required>
                 Customer ownership consent & KYC declaration obtained
             </label>
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Generate Old Gold Receipt</button>
+            <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Generate Old Gold Receipt</button>
         </form>
     </div>
 
@@ -74,7 +74,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($purchases as $p)
+                    @forelse($purchases as $p)
                         <tr>
                             <td class="px-3 py-2 font-bold">{{ $p->receipt_no }}</td>
                             <td class="px-3 py-2">
@@ -82,14 +82,14 @@
                                 <div class="text-slate-500">{{ $p->item_description }} ({{ $p->tested_purity }})</div>
                             </td>
                             <td class="px-3 py-2 text-right">{{ number_format($p->net_weight, 3) }}g / <span class="text-amber-700 font-semibold">{{ number_format($p->fine_gold_weight, 3) }}g</span></td>
-                            <td class="px-3 py-2 text-right font-bold">₹{{ number_format($p->valuation_amount, 2) }}</td>
-                            <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
+                            <td class="px-3 py-2 text-right font-bold">@inr($p->valuation_amount, 2)</td>
+                            <td class="px-3 py-2 text-center"><x-status-badge :status="$p->status" /></td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @if($p->status !== 'refinery_transferred')
                                     <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1" data-confirm="Send {{ $p->receipt_no }} to the refinery? This can't be undone.">
                                         @csrf
                                         <input type="text" name="refinery_name" value="MMTC-PAMP" aria-label="Refinery for {{ $p->receipt_no }}" class="border rounded px-1.5 py-0.5 w-24 text-[11px]">
-                                        <button type="submit" class="bg-slate-800 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
+                                        <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-0.5 rounded text-[11px]">Send</button>
                                     </form>
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
@@ -101,7 +101,9 @@
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No old gold receipts yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

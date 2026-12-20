@@ -44,7 +44,7 @@
                 @endforeach
             </x-select>
             <x-textarea id="product-description" label="Description" name="description" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-xs font-semibold">Save Product</button>
+            <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-xs font-semibold">Save Product</button>
         </form>
     </div>
 
@@ -53,7 +53,7 @@
             <h2 class="text-base font-semibold text-slate-800">Product Catalog</h2>
             <form method="GET" class="flex gap-2">
                 <input type="search" name="search" value="{{ request('search') }}" aria-label="Search products" placeholder="SKU or name" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
-                <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Filter</button>
+                <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs">Filter</button>
             </form>
         </div>
         <div class="table-scroll">
@@ -69,7 +69,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($products as $p)
+                    @forelse($products as $p)
                         <tr>
                             <td class="px-3 py-2 font-mono text-xs">{{ $p->sku }}</td>
                             <td class="px-3 py-2">
@@ -87,7 +87,9 @@
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-slate-500">No products yet.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

@@ -43,7 +43,7 @@
                     <span>Keep me signed in</span>
                 </label>
             </div>
-            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In</button>
+            <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm">Sign In</button>
         </form>
     </div>
 </div>

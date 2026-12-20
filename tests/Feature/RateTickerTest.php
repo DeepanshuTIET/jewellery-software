@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\MetalRate;
 use App\Models\User;
+use App\Services\CurrencyFormatter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,7 +26,7 @@ class RateTickerTest extends TestCase
 
         $this->get(route('dashboard'))
             ->assertOk()
-            ->assertSeeText('24K: ₹'.number_format($rate, 0).'/g');
+            ->assertSeeText('24K: '.CurrencyFormatter::inr($rate).'/g');
     }
 
     public function test_missing_rates_read_not_set_instead_of_zero(): void

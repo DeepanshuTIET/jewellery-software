@@ -32,12 +32,12 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
             <div class="text-xs font-medium text-slate-500">Total Sales Today</div>
-            <div class="text-2xl font-bold text-slate-900 mt-1">₹{{ number_format($todaySales, 0) }}</div>
-            <div class="text-xs text-emerald-600 mt-1">Est. Profit: ₹{{ number_format($todayProfitEstimate, 0) }}</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">@inr($todaySales, 0)</div>
+            <div class="text-xs text-emerald-600 mt-1">Est. Profit: @inr($todayProfitEstimate, 0)</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
             <div class="text-xs font-medium text-slate-500">Current Stock Valuation</div>
-            <div class="text-2xl font-bold text-amber-700 mt-1">₹{{ number_format($stockValuation, 0) }}</div>
+            <div class="text-2xl font-bold text-amber-700 mt-1">@inr($stockValuation, 0)</div>
             <div class="text-xs text-slate-500 mt-1">{{ $availableItems->count() }} pieces in vault</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
@@ -47,8 +47,8 @@
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
             <div class="text-xs font-medium text-slate-500">Receivables & Payables</div>
-            <div class="text-xl font-bold text-rose-600 mt-1">₹{{ number_format($outstandingCustomer, 0) }} <span class="text-xs font-normal text-slate-500">Due</span></div>
-            <div class="text-xs text-slate-500 mt-1">Supplier Due: ₹{{ number_format($supplierOutstanding, 0) }}</div>
+            <div class="text-xl font-bold text-rose-600 mt-1">@inr($outstandingCustomer, 0) <span class="text-xs font-normal text-slate-500">Due</span></div>
+            <div class="text-xs text-slate-500 mt-1">Supplier Due: @inr($supplierOutstanding, 0)</div>
         </div>
     </div>
 
@@ -56,23 +56,23 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Gold Sales</div>
-            <div class="text-base font-bold text-slate-800">₹{{ number_format($metalSales['Gold']->total ?? 0, 0) }}</div>
+            <div class="text-base font-bold text-slate-800">@inr($metalSales['Gold']->total ?? 0, 0)</div>
         </div>
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Silver Sales</div>
-            <div class="text-base font-bold text-slate-800">₹{{ number_format($metalSales['Silver']->total ?? 0, 0) }}</div>
+            <div class="text-base font-bold text-slate-800">@inr($metalSales['Silver']->total ?? 0, 0)</div>
         </div>
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Diamond Sales</div>
-            <div class="text-base font-bold text-slate-800">₹{{ number_format($diamondSales, 0) }}</div>
+            <div class="text-base font-bold text-slate-800">@inr($diamondSales, 0)</div>
         </div>
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Total Purchases</div>
-            <div class="text-base font-bold text-slate-800">₹{{ number_format($totalPurchaseValue, 0) }}</div>
+            <div class="text-base font-bold text-slate-800">@inr($totalPurchaseValue, 0)</div>
         </div>
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Old Gold Exchange</div>
-            <div class="text-base font-bold text-slate-800">{{ $oldGoldCount }} (₹{{ number_format($oldGoldValue, 0) }})</div>
+            <div class="text-base font-bold text-slate-800">{{ $oldGoldCount }} (@inr($oldGoldValue, 0))</div>
         </div>
         <div class="bg-white rounded-lg border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500">Pending Orders / Repairs</div>
@@ -113,24 +113,28 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-semibold text-slate-800 mb-3">Branch-wise Sales</h2>
             <div class="space-y-3">
-                @foreach($branchSales as $b)
+                @forelse($branchSales as $b)
                     <div class="flex items-center justify-between text-sm border-b border-slate-100 pb-2">
                         <div>
                             <div class="font-medium text-slate-800">{{ $b->name }}</div>
                             <div class="text-xs text-slate-400">{{ $b->code }}</div>
                         </div>
-                        <div class="font-semibold text-slate-900">₹{{ number_format($b->total_sales ?? 0, 0) }}</div>
+                        <div class="font-semibold text-slate-900">@inr($b->total_sales ?? 0, 0)</div>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No branches yet.</p>
+                @endforelse
             </div>
             <h2 class="text-sm font-semibold text-slate-800 mt-5 mb-3">Top Salespersons</h2>
             <div class="space-y-2">
-                @foreach($staffSales as $s)
+                @forelse($staffSales as $s)
                     <div class="flex items-center justify-between text-sm">
                         <span class="text-slate-700">{{ $s->name }}</span>
-                        <span class="font-semibold text-amber-700">₹{{ number_format($s->total_sales ?? 0, 0) }}</span>
+                        <span class="font-semibold text-amber-700">@inr($s->total_sales ?? 0, 0)</span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No staff sales yet.</p>
+                @endforelse
             </div>
         </div>
 
@@ -156,9 +160,9 @@
                                 <td class="px-3 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
                                 <td class="px-3 py-2">{{ $inv->customer->name ?? 'Walk-in' }}</td>
                                 <td class="px-3 py-2 text-slate-500">{{ $inv->branch->code ?? '' }}</td>
-                                <td class="px-3 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
+                                <td class="px-3 py-2 text-right font-semibold">@inr($inv->grand_total, 2)</td>
                                 <td class="px-3 py-2 text-center">
-                                    <span class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 capitalize">{{ $inv->status }}</span>
+                                    <x-status-badge :status="$inv->status" />
                                 </td>
                             </tr>
                         @empty

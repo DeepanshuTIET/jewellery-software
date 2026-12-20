@@ -18,7 +18,7 @@
             <div><span class="text-slate-500">DOB:</span> {{ $customer->dob?->format('d M Y') ?? '-' }}</div>
             <div><span class="text-slate-500">Anniversary:</span> {{ $customer->anniversary?->format('d M Y') ?? '-' }}</div>
             <div><span class="text-slate-500">Loyalty Points:</span> <strong class="text-emerald-700">{{ $customer->loyalty_points }}</strong></div>
-            <div><span class="text-slate-500">Outstanding:</span> <strong class="text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</strong></div>
+            <div><span class="text-slate-500">Outstanding:</span> <strong class="text-rose-600">@inr($customer->outstanding_balance, 2)</strong></div>
         </div>
 
         <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-2 text-xs">
@@ -32,7 +32,7 @@
                 <x-input id="loyalty-points" label="Points" type="number" name="points" min="1" required class="border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
             <x-input id="loyalty-description" label="Reason / reference" name="description" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <button type="submit" class="w-full bg-slate-900 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
+            <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
         </form>
     </div>
 
@@ -45,14 +45,16 @@
                         <tr><th class="px-2 py-2 text-left">Invoice</th><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-center">Status</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach($customer->invoices as $inv)
+                        @forelse($customer->invoices as $inv)
                             <tr>
                                 <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
                                 <td class="px-2 py-2">{{ $inv->billed_at->format('d M Y') }}</td>
-                                <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
-                                <td class="px-2 py-2 text-center">{{ ucfirst($inv->status) }}</td>
+                                <td class="px-2 py-2 text-right font-semibold">@inr($inv->grand_total, 2)</td>
+                                <td class="px-2 py-2 text-center"><x-status-badge :status="$inv->status" /></td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="4" class="px-3 py-6 text-center text-sm text-slate-500">No purchases yet.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -61,12 +63,14 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Loyalty Ledger</h3>
             <div class="space-y-1.5 text-xs">
-                @foreach($customer->loyaltyTransactions as $lt)
+                @forelse($customer->loyaltyTransactions as $lt)
                     <div class="flex justify-between border-b border-slate-100 pb-1">
                         <span>{{ $lt->description }} ({{ ucfirst($lt->type) }})</span>
                         <span class="font-semibold {{ $lt->type === 'redeem' ? 'text-rose-600' : 'text-emerald-700' }}">{{ $lt->type === 'redeem' ? '-' : '+' }}{{ $lt->points }}</span>
                     </div>
-                @endforeach
+                @empty
+                    <p class="py-4 text-center text-sm text-slate-500">No loyalty activity yet.</p>
+                @endforelse
             </div>
         </div>
     </div>

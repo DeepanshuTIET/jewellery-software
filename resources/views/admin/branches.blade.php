@@ -19,7 +19,7 @@
             </div>
             <x-input id="branch-gstin" label="GSTIN" type="text" name="gstin" class="border border-slate-300 rounded-lg px-3 py-2" />
             <x-textarea id="branch-address" label="Address" name="address" rows="2" class="border border-slate-300 rounded-lg px-3 py-2"></x-textarea>
-            <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2 rounded-lg">Add Branch</button>
+            <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Add Branch</button>
         </form>
     </div>
 
@@ -45,7 +45,7 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-xs">
-                        <div><div class="text-slate-400">Sales</div><div class="font-bold">₹{{ number_format($b->total_sales ?? 0, 0) }}</div></div>
+                        <div><div class="text-slate-400">Sales</div><div class="font-bold">@inr($b->total_sales ?? 0, 0)</div></div>
                         <div><div class="text-slate-400">Stock Wt</div><div class="font-bold">{{ number_format($b->total_net_weight ?? 0, 2) }}g</div></div>
                         <div><div class="text-slate-400">Staff</div><div class="font-bold">{{ $b->users_count }}</div></div>
                     </div>

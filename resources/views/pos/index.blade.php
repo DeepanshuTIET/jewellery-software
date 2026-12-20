@@ -238,7 +238,7 @@
                     <input id="pos-payment-ref" type="text" name="payment_reference" placeholder="UPI / card / UTR reference" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
                 </div>
 
-                <button type="submit" :disabled="cart.length === 0" class="w-full bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                <button type="submit" :disabled="cart.length === 0" class="btn w-full bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg text-sm">
                     Generate invoice
                 </button>
             </div>
