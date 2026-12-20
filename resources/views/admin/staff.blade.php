@@ -12,7 +12,7 @@
                 <x-input id="staff-name" label="Full name" type="text" name="name" required class="border border-slate-300 rounded-lg px-3 py-2" />
                 <div class="grid grid-cols-2 gap-2">
                     <x-input id="staff-email" label="Email" type="email" name="email" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
-                    <x-input id="staff-password" label="Password" type="password" name="password" value="password" required autocomplete="new-password" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="staff-password" label="Password" type="password" name="password" required minlength="6" hint="At least 6 characters" autocomplete="new-password" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <x-select id="staff-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</x-select>
