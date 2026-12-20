@@ -187,7 +187,7 @@ class DatabaseSeeder extends Seeder
         $catRing = Category::create(['name' => 'Rings', 'code' => 'RNG', 'default_making_charge_type' => 'per_gram', 'default_making_charge_value' => 650, 'default_wastage_pct' => 2.0, 'gst_rate' => 3.0]);
         $catNeck = Category::create(['name' => 'Necklaces', 'code' => 'NCK', 'default_making_charge_type' => 'percentage', 'default_making_charge_value' => 12.0, 'default_wastage_pct' => 3.0, 'gst_rate' => 3.0]);
         $catBang = Category::create(['name' => 'Bangles', 'code' => 'BNG', 'default_making_charge_type' => 'per_gram', 'default_making_charge_value' => 550, 'default_wastage_pct' => 2.5, 'gst_rate' => 3.0]);
-        $catEar  = Category::create(['name' => 'Earrings', 'code' => 'EAR', 'default_making_charge_type' => 'per_gram', 'default_making_charge_value' => 700, 'default_wastage_pct' => 2.0, 'gst_rate' => 3.0]);
+        $catEar = Category::create(['name' => 'Earrings', 'code' => 'EAR', 'default_making_charge_type' => 'per_gram', 'default_making_charge_value' => 700, 'default_wastage_pct' => 2.0, 'gst_rate' => 3.0]);
         $catCoin = Category::create(['name' => 'Coins & Bars', 'code' => 'COIN', 'default_making_charge_type' => 'fixed', 'default_making_charge_value' => 250, 'default_wastage_pct' => 0, 'gst_rate' => 3.0]);
 
         Subcategory::create(['category_id' => $catRing->id, 'name' => 'Solitaire Rings']);
@@ -249,8 +249,8 @@ class DatabaseSeeder extends Seeder
 
             $net = round($gross - $stoneWt, 3);
             $item = InventoryItem::create([
-                'item_code' => 'JW-' . str_pad($idx + 1, 5, '0', STR_PAD_LEFT),
-                'barcode' => '8901000' . str_pad($idx + 1, 5, '0', STR_PAD_LEFT),
+                'item_code' => 'JW-'.str_pad($idx + 1, 5, '0', STR_PAD_LEFT),
+                'barcode' => '8901000'.str_pad($idx + 1, 5, '0', STR_PAD_LEFT),
                 'product_id' => $prod->id,
                 'branch_id' => $idx === 4 ? $bandra->id : $hq->id,
                 'counter_id' => $metal === 'Silver' ? $cSilver->id : ($diaWt > 0 ? $cDia->id : ($idx === 4 ? $cBandra->id : $cGold->id)),
@@ -454,7 +454,7 @@ class DatabaseSeeder extends Seeder
                 'due_date' => now()->subMonths(3 - $i)->startOfMonth(),
                 'paid_date' => $paid ? now()->subMonths(3 - $i)->startOfMonth() : null,
                 'method' => $paid ? 'upi' : null,
-                'receipt_no' => $paid ? 'SCH-RCP-' . $i : null,
+                'receipt_no' => $paid ? 'SCH-RCP-'.$i : null,
                 'status' => $paid ? 'paid' : 'pending',
             ]);
         }
@@ -568,7 +568,7 @@ class DatabaseSeeder extends Seeder
             'occasion' => 'dhanteras',
             'target_group' => 'vip',
             'message' => 'Flat 25% off on making charges this Dhanteras! Book your 22K BIS HUID jewellery today.',
-            'status' => 'sent',
+            'status' => 'logged',
             'sent_count' => 148,
         ]);
 

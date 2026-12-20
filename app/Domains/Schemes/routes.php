@@ -7,10 +7,11 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\GoldSchemeController;
+use App\Domains\Schemes\Http\Controllers\GoldSchemeController;
+use App\Domains\Schemes\Http\Controllers\SchemeInstallmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/schemes', [GoldSchemeController::class, 'index'])->name('schemes.index')->middleware("can:module,'schemes'");
 Route::post('/schemes', [GoldSchemeController::class, 'store'])->name('schemes.store')->middleware("can:module,'schemes'");
 Route::delete('/schemes/{scheme}', [GoldSchemeController::class, 'destroy'])->name('schemes.destroy')->middleware("can:manage,'schemes'");
-Route::post('/schemes/installments/{installment}/pay', [GoldSchemeController::class, 'payInstallment'])->name('schemes.pay')->middleware("can:module,'schemes'");
+Route::post('/schemes/installments/{installment}/pay', [SchemeInstallmentController::class, 'pay'])->name('schemes.pay')->middleware("can:module,'schemes'");

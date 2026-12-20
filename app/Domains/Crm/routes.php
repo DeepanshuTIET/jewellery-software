@@ -7,14 +7,16 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\CustomerCrmController;
+use App\Domains\Crm\Http\Controllers\CampaignController;
+use App\Domains\Crm\Http\Controllers\CustomerController;
+use App\Domains\Crm\Http\Controllers\LoyaltyController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/customers', [CustomerCrmController::class, 'index'])->name('crm.index')->middleware("can:module,'customers'");
-Route::post('/customers', [CustomerCrmController::class, 'store'])->name('crm.store')->middleware("can:module,'customers'");
-Route::get('/customers/{customer}', [CustomerCrmController::class, 'show'])->name('crm.show')->middleware("can:module,'customers'");
-Route::delete('/customers/{customer}', [CustomerCrmController::class, 'destroyCustomer'])->name('crm.customers.destroy')->middleware("can:manage,'customers'");
-Route::post('/customers/{customer}/loyalty', [CustomerCrmController::class, 'adjustLoyalty'])->name('crm.loyalty')->middleware("can:module,'customers'");
-Route::post('/campaigns', [CustomerCrmController::class, 'storeCampaign'])->name('crm.campaigns.store')->middleware("can:module,'customers'");
-Route::post('/campaigns/direct-greeting', [CustomerCrmController::class, 'sendDirectGreeting'])->name('crm.campaigns.direct')->middleware("can:module,'customers'");
-Route::delete('/campaigns/{campaign}', [CustomerCrmController::class, 'destroyCampaign'])->name('crm.campaigns.destroy')->middleware("can:manage,'customers'");
+Route::get('/customers', [CustomerController::class, 'index'])->name('crm.index')->middleware("can:module,'customers'");
+Route::post('/customers', [CustomerController::class, 'store'])->name('crm.store')->middleware("can:module,'customers'");
+Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('crm.show')->middleware("can:module,'customers'");
+Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('crm.customers.destroy')->middleware("can:manage,'customers'");
+Route::post('/customers/{customer}/loyalty', [LoyaltyController::class, 'store'])->name('crm.loyalty')->middleware("can:module,'customers'");
+Route::post('/campaigns', [CampaignController::class, 'store'])->name('crm.campaigns.store')->middleware("can:module,'customers'");
+Route::post('/campaigns/direct-greeting', [CampaignController::class, 'storeDirectGreeting'])->name('crm.campaigns.direct')->middleware("can:module,'customers'");
+Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('crm.campaigns.destroy')->middleware("can:manage,'customers'");

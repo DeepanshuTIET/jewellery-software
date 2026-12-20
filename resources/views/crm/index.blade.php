@@ -55,19 +55,20 @@
                 <h2 class="text-base font-semibold text-slate-800">Launch Marketing Campaign</h2>
                 <span class="text-[11px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">Targeted Outreach</span>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Send personalized greetings and promotional offers via WhatsApp, SMS, or Email.</p>
+            <p class="text-xs text-slate-500 mb-3">Log personalized greetings and promotional offers for WhatsApp, SMS or Email. No messages are sent from this app; the campaign is recorded with its audience size.</p>
 
             <form action="{{ route('crm.campaigns.store') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <x-input id="campaign-title" label="Campaign title" name="title" required value="Upcoming Birthday & Milestone Greeting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+                <input type="hidden" name="_form" value="campaign">
+                <x-input id="campaign-title" scope="campaign" label="Campaign title" name="title" required value="Upcoming Birthday & Milestone Greeting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
 
                 <div class="grid grid-cols-2 gap-2">
-                    <x-select id="campaign-channel" label="Channel" name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                    <x-select id="campaign-channel" scope="campaign" label="Channel" name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                             <option value="whatsapp">WhatsApp</option>
                             <option value="sms">SMS</option>
                             <option value="email">Email</option>
                     </x-select>
-                    <x-select id="campaign-occasion" label="Occasion / event" name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                    <x-select id="campaign-occasion" scope="campaign" label="Occasion / event" name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                             <option value="birthday">Birthday</option>
                             <option value="anniversary">Anniversary</option>
                             <option value="akshaya_tritiya">Akshaya Tritiya</option>
@@ -78,7 +79,7 @@
                     </x-select>
                 </div>
 
-                <x-select id="campaign-target" label="Audience" name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
+                <x-select id="campaign-target" scope="campaign" label="Audience" name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
                         <optgroup label="Birthday Timing Windows">
                             <option value="birthday_today">Birthday Today (1 Day)</option>
                             <option value="birthday_7days">Birthday in Next 7 Days</option>
@@ -103,7 +104,7 @@
 
                 <div class="relative">
                     <button type="button" @click="updateTemplate()" class="absolute right-0 top-0 text-[10px] text-amber-700 hover:underline">Reset Template</button>
-                    <x-textarea id="campaign-message" label="Message (supports {name}, {occasion})" name="message" x-model="message" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+                    <x-textarea id="campaign-message" scope="campaign" label="Message (supports {name}, {occasion})" name="message" x-model="message" rows="3" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
                 </div>
 
                 <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">
@@ -178,7 +179,7 @@
                                     <input type="hidden" name="occasion" value="{{ $evt['type'] }}">
                                     <input type="hidden" name="channel" value="sms">
                                     <input type="hidden" name="message" value="{{ $greetingText }}">
-                                    <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px]">SMS</button>
+                                    <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-[11px]" title="Record an SMS greeting in the campaign log (no message is sent from this app)">Log SMS</button>
                                 </form>
                             </div>
                         </div>
@@ -192,22 +193,25 @@
 
             <!-- Recent Campaigns -->
             <div class="pt-3 border-t border-slate-100">
-                <h3 class="text-sm font-semibold text-slate-800 mb-2">Recent Dispatched Campaigns</h3>
+                <h3 class="text-sm font-semibold text-slate-800 mb-2">Recent Logged Campaigns</h3>
+                <p class="text-[11px] text-slate-500 mb-2">Logged only: no messages are sent from this app.</p>
                 <div class="space-y-1.5">
                     @forelse($campaigns as $camp)
                         <div class="text-xs py-1.5 px-2 rounded border border-slate-100 bg-slate-50/50 flex justify-between items-center">
                             <div>
                                 <div class="font-semibold text-slate-800">{{ $camp->title }}</div>
-                                <div class="text-[11px] text-slate-500 uppercase">{{ $camp->channel }} · Sent to {{ $camp->sent_count }} · {{ ucfirst(str_replace('_', ' ', $camp->occasion)) }}</div>
+                                <div class="text-[11px] text-slate-500 uppercase">{{ $camp->channel }} · Logged for {{ $camp->sent_count }} · {{ ucfirst(str_replace('_', ' ', $camp->occasion)) }}</div>
                             </div>
-                            <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" data-confirm="Delete campaign {{ $camp->title }}?">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-2">Delete</button>
-                            </form>
+                            @can('manage', 'customers')
+                                <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" data-confirm="Delete campaign {{ $camp->title }}?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-[11px] text-rose-600 hover:underline ml-2">Delete</button>
+                                </form>
+                            @endcan
                         </div>
                     @empty
-                        <div class="text-[11px] text-slate-400">No campaigns launched yet.</div>
+                        <div class="text-[11px] text-slate-400">No campaigns logged yet.</div>
                     @endforelse
                 </div>
             </div>
@@ -219,7 +223,7 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-semibold text-slate-800">Customer Directory & Lifetime Value</h2>
             <form method="GET" class="flex gap-2 text-xs">
-                <input type="search" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Name or phone" class="border border-slate-300 rounded-lg px-3 py-1.5">
+                <input type="search" name="search" value="{{ is_string(request('search')) ? request('search') : '' }}" aria-label="Search customers" placeholder="Name or phone" class="border border-slate-300 rounded-lg px-3 py-1.5">
                 <button type="submit" class="btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg">Search</button>
             </form>
         </div>
@@ -249,11 +253,13 @@
                             <td class="px-3 py-2 text-right font-semibold text-emerald-700">{{ $c->loyalty_points }} pts</td>
                             <td class="px-3 py-2 text-right text-rose-600">@inr($c->outstanding_balance, 0)</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" data-confirm="Delete customer {{ $c->name }}?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs text-rose-600 hover:underline">Delete</button>
-                                </form>
+                                @can('manage', 'customers')
+                                    <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" data-confirm="Delete customer {{ $c->name }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs text-rose-600 hover:underline">Delete</button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

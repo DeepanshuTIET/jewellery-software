@@ -28,8 +28,9 @@
                 <x-select id="loyalty-type" label="Action" name="type" class="border border-slate-300 rounded-lg px-2 py-1.5">
                     <option value="earn">Add Points</option>
                     <option value="redeem">Redeem Points</option>
+                    <option value="adjust">Correct balance (+/-)</option>
                 </x-select>
-                <x-input id="loyalty-points" label="Points" type="number" name="points" min="1" required class="border border-slate-300 rounded-lg px-2 py-1.5" />
+                <x-input id="loyalty-points" label="Points" type="number" name="points" step="1" required hint="Positive to add or redeem; a correction can be negative, e.g. -50." class="border border-slate-300 rounded-lg px-2 py-1.5" />
             </div>
             <x-input id="loyalty-description" label="Reason / reference" name="description" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
@@ -66,7 +67,8 @@
                 @forelse($customer->loyaltyTransactions as $lt)
                     <div class="flex justify-between border-b border-slate-100 pb-1">
                         <span>{{ $lt->description }} ({{ ucfirst($lt->type) }})</span>
-                        <span class="font-semibold {{ $lt->type === 'redeem' ? 'text-rose-600' : 'text-emerald-700' }}">{{ $lt->type === 'redeem' ? '-' : '+' }}{{ $lt->points }}</span>
+                        @php $signedPoints = $lt->signedPoints(); @endphp
+                        <span class="font-semibold {{ $signedPoints < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ $signedPoints < 0 ? '-' : '+' }}{{ abs($signedPoints) }}</span>
                     </div>
                 @empty
                     <p class="py-4 text-center text-sm text-slate-500">No loyalty activity yet.</p>

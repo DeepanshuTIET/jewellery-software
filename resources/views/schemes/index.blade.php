@@ -34,11 +34,13 @@
                     <div class="text-right">
                         <div class="text-sm font-bold text-emerald-700">Paid: @inr($scheme->total_paid, 0)</div>
                         <div class="text-[11px] text-slate-400">Matures: {{ $scheme->maturity_date->format('d M Y') }}</div>
-                        <form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" data-confirm="Delete scheme {{ $scheme->scheme_no }} and all installment records?">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete Scheme</button>
-                        </form>
+                        @can('manage', 'schemes')
+                            <form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" data-confirm="Delete scheme {{ $scheme->scheme_no }} and all installment records?">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-[11px] text-rose-600 hover:underline">Delete Scheme</button>
+                            </form>
+                        @endcan
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
@@ -48,6 +50,8 @@
                             <div class="text-[11px] text-slate-500">{{ $inst->due_date->format('M Y') }}</div>
                             @if($inst->status === 'paid')
                                 <div class="text-[11px] text-emerald-700 font-bold mt-1">✓ Paid</div>
+                            @elseif($scheme->status !== 'active')
+                                <div class="mt-1"><x-status-badge :status="$scheme->status" /></div>
                             @else
                                 <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1" data-confirm="Record @inr($inst->amount, 0) collected for this installment?">
                                     @csrf
@@ -61,6 +65,7 @@
         @empty
             <p class="py-4 text-center text-sm text-slate-500">No schemes enrolled yet.</p>
         @endforelse
+        <div>{{ $schemes->links() }}</div>
     </div>
 </div>
 @endsection
