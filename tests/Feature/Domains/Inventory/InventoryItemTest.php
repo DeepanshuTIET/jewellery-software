@@ -154,4 +154,25 @@ class InventoryItemTest extends TestCase
         $this->assertDatabaseMissing('inventory_items', ['id' => $item->id]);
         $this->assertAudited('Inventory', 'delete');
     }
+
+    public function test_delete_button_is_shown_only_for_pieces_the_delete_guard_allows(): void
+    {
+        $sold = $this->makePiece(['status' => 'sold']);
+        $billed = $this->makePiece();
+        InvoiceItem::create(['invoice_id' => Invoice::firstOrFail()->id, 'inventory_item_id' => $billed->id, 'product_name' => 'Test', 'metal_type' => 'Gold', 'purity' => '22K']);
+        $lost = $this->makePiece(['status' => 'lost']);
+        StockAdjustment::create(['adjustment_no' => 'ADJ-T2', 'branch_id' => $lost->branch_id, 'inventory_item_id' => $lost->id, 'type' => 'lost', 'reason' => 'Missing', 'requested_by' => $this->admin->id]);
+        $unused = $this->makePiece();
+
+        foreach ([$sold, $billed, $lost] as $blocked) {
+            $this->get(route('inventory.index', ['search' => $blocked->barcode]))
+                ->assertOk()
+                ->assertSee($blocked->item_code)
+                ->assertDontSee('action="'.route('inventory.destroy', $blocked).'"', false);
+        }
+
+        $this->get(route('inventory.index', ['search' => $unused->barcode]))
+            ->assertOk()
+            ->assertSee('action="'.route('inventory.destroy', $unused).'"', false);
+    }
 }

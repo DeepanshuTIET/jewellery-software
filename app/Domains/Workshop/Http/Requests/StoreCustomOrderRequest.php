@@ -25,7 +25,7 @@ class StoreCustomOrderRequest extends FormRequest
             'branch_id' => ['required', 'integer', WorkshopRules::activeBranch()],
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
             'title' => ['required', 'string', 'max:255'],
-            ...WorkshopRules::metalAndPurity(),
+            ...WorkshopRules::metalAndPurity((string) $this->input('metal_type')),
             'estimated_weight' => ['required', 'numeric', 'min:0.1', 'max:'.WorkshopRules::MAX_WEIGHT],
             'locked_rate' => ['nullable', 'numeric', 'min:0', 'max:'.WorkshopRules::MAX_AMOUNT],
             'estimated_amount' => ['required', 'numeric', 'min:1', 'max:'.WorkshopRules::MAX_AMOUNT],

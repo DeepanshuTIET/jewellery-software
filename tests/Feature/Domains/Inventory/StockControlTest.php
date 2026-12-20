@@ -86,6 +86,22 @@ class StockControlTest extends TestCase
         $this->assertSame($newCounter->id, (int) $item->fresh()->counter_id);
     }
 
+    public function test_piece_can_be_taken_off_its_counter_within_the_same_branch_once(): void
+    {
+        $item = $this->makePiece(['counter_id' => $this->counterIn($this->headOffice)->id]);
+        $payload = ['inventory_item_id' => $item->id, 'to_branch_id' => $this->headOffice->id, 'to_counter_id' => null];
+
+        $this->post(route('inventory.transfer'), $payload)->assertSessionHasNoErrors();
+
+        $item->refresh();
+        $this->assertSame($this->headOffice->id, (int) $item->branch_id);
+        $this->assertNull($item->counter_id);
+        $this->assertNull(StockTransfer::sole()->to_counter_id);
+
+        $this->post(route('inventory.transfer'), $payload)->assertSessionHasErrors('to_branch_id');
+        $this->assertSame(1, StockTransfer::count());
+    }
+
     public function test_destination_counter_must_belong_to_the_destination_branch(): void
     {
         $item = $this->makePiece();

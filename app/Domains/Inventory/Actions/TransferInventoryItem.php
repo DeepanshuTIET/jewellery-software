@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Moves one available piece to another branch, or to another counter in its own branch, and records
+ * Moves one available piece to another branch, or to another counter in its own branch (or off its
+ * counter, when no destination counter is chosen), and records
  * the transfer with a transfer_out movement at the source and a transfer_in at the destination.
  */
 class TransferInventoryItem
@@ -41,7 +42,7 @@ class TransferInventoryItem
             $fromBranchId = (int) $item->branch_id;
             $fromCounterId = $item->counter_id === null ? null : (int) $item->counter_id;
 
-            if ($fromBranchId === $toBranchId && ($toCounterId === null || $toCounterId === $fromCounterId)) {
+            if ($fromBranchId === $toBranchId && $toCounterId === $fromCounterId) {
                 throw ValidationException::withMessages([
                     'to_branch_id' => "Piece {$item->item_code} is already there. Choose another branch, or another counter in the same branch.",
                 ]);

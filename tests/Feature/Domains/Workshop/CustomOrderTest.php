@@ -59,6 +59,14 @@ class CustomOrderTest extends TestCase
             ->assertSessionHasErrors(['metal_type', 'purity']);
     }
 
+    public function test_create_rejects_a_purity_the_metal_is_not_sold_in(): void
+    {
+        $this->post(route('workshop.custom.store'), $this->validOrder(['metal_type' => 'Gold', 'purity' => '925']))
+            ->assertSessionHasErrors(['purity' => 'Gold is not sold in 925. Choose one of: 24K, 22K, 20K, 18K, 14K, 9K.']);
+
+        $this->assertFalse(CustomOrder::where('title', 'Bridal Choker')->exists());
+    }
+
     public function test_an_order_moves_forward_to_delivery_and_each_move_is_audited(): void
     {
         $order = $this->order(['status' => 'in_production']);

@@ -25,7 +25,7 @@ class StoreManufacturingOrderRequest extends FormRequest
             'branch_id' => ['required', 'integer', WorkshopRules::activeBranch()],
             'artisan_id' => ['nullable', 'integer', WorkshopRules::activeArtisan()],
             'design_name' => ['required', 'string', 'max:255'],
-            ...WorkshopRules::metalAndPurity(),
+            ...WorkshopRules::metalAndPurity((string) $this->input('metal_type')),
             'issued_weight' => ['required', 'numeric', 'min:0.1', 'max:'.WorkshopRules::MAX_WEIGHT],
             'expected_weight' => ['nullable', 'numeric', 'min:0', 'lte:issued_weight'],
             'labour_charge' => ['nullable', 'numeric', 'min:0', 'max:'.WorkshopRules::MAX_AMOUNT],

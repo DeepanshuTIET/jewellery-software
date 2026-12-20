@@ -11,8 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Records a hallmarking step for a piece and, when a HUID is issued, links it to the piece, in one
- * transaction. A piece that already carries a different HUID is refused: a HUID is never silently
- * replaced (delete the old hallmark record first, which unlinks it).
+ * transaction. A piece whose current HUID is backed by one of its hallmark records is refused a different
+ * one (delete that record first, which unlinks it). A HUID with no record behind it, typed at registration
+ * or carried over from legacy data, is replaced, and the audit entry names the HUID it replaced.
  */
 class RecordHallmark
 {
@@ -21,7 +22,7 @@ class RecordHallmark
     /**
      * @param  array{inventory_item_id: int|string, center_name: string, dispatch_date: string, status: string, huid?: string|null, purity_verified?: string|null, charges?: int|float|string|null}  $data
      *
-     * @throws ValidationException when the piece is sold, already has another HUID, or the HUID is taken
+     * @throws ValidationException when the piece is sold, already has another recorded HUID, or the HUID is taken
      */
     public function handle(array $data): HallmarkRecord
     {
@@ -33,6 +34,7 @@ class RecordHallmark
                 $item = InventoryItem::whereKey($data['inventory_item_id'])->lockForUpdate()->firstOrFail();
 
                 $this->ensureCanTake($item, $huid);
+                $replacedHuid = $huid !== null && $item->huid !== null && $item->huid !== $huid ? $item->huid : null;
 
                 $record = HallmarkRecord::create([
                     'inventory_item_id' => $item->id,
@@ -54,7 +56,13 @@ class RecordHallmark
                     ]);
                 }
 
-                AuditService::log('Hallmark', 'create', "Hallmark {$record->status} for piece {$item->item_code}".($huid ? " (HUID {$huid})" : ''), $record);
+                AuditService::log(
+                    'Hallmark',
+                    'create',
+                    "Hallmark {$record->status} for piece {$item->item_code}".($huid ? " (HUID {$huid})" : '').($replacedHuid ? ", replacing unrecorded HUID {$replacedHuid}" : ''),
+                    $record,
+                    $replacedHuid ? ['replaced_huid' => $replacedHuid] : [],
+                );
 
                 return $record;
             });
@@ -78,7 +86,10 @@ class RecordHallmark
             return;
         }
 
-        if ($item->huid !== null && $item->huid !== $huid) {
+        $currentHuidIsRecorded = $item->huid !== null && $item->huid !== $huid
+            && HallmarkRecord::where('inventory_item_id', $item->id)->where('huid', $item->huid)->exists();
+
+        if ($currentHuidIsRecorded) {
             throw ValidationException::withMessages(['huid' => "Piece {$item->item_code} already carries HUID {$item->huid}. Delete that hallmark record first if the HUID really has to change."]);
         }
 

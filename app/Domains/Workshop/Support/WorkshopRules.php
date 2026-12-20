@@ -2,7 +2,9 @@
 
 namespace App\Domains\Workshop\Support;
 
+use App\Domains\Inventory\Support\MetalPurities;
 use App\Services\JewelleryPriceCalculator;
+use Closure;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -40,14 +42,30 @@ class WorkshopRules
     }
 
     /**
+     * Metal and purity fields. The purity must also be one the chosen metal is sold in, using the
+     * same pairs Inventory accepts for products (MetalPurities), so Silver 22K or Gold 925 is refused.
+     *
+     * @param  string  $metal  the submitted metal_type
      * @return array<string, list<mixed>>
      */
-    public static function metalAndPurity(): array
+    public static function metalAndPurity(string $metal): array
     {
         return [
             'metal_type' => ['required', 'string', Rule::in(self::METALS)],
-            'purity' => ['required', 'string', Rule::in(self::purities())],
+            'purity' => ['bail', 'required', 'string', Rule::in(self::purities()), self::soldIn($metal)],
         ];
+    }
+
+    /**
+     * Fails a purity the given metal is not sold in. An unknown metal is left to the metal_type rule.
+     */
+    private static function soldIn(string $metal): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($metal): void {
+            if (in_array($metal, MetalPurities::metals(), true) && ! MetalPurities::isValidPair($metal, (string) $value)) {
+                $fail("{$metal} is not sold in {$value}. Choose one of: ".implode(', ', MetalPurities::puritiesFor($metal)).'.');
+            }
+        };
     }
 
     /**

@@ -22,6 +22,7 @@ class ProductController extends Controller
 
         $products = Product::with(['category', 'supplier'])
             ->withCount(['inventoryItems as available_count' => fn ($query) => $query->where('status', 'available')])
+            ->withCount(array_keys(Product::DELETE_GUARDS))
             ->when($search !== '', fn ($query) => $query->where(fn ($where) => $where->where('name', 'like', "%{$search}%")->orWhere('sku', 'like', "%{$search}%")))
             ->latest()
             ->paginate(20)

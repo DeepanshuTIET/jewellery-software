@@ -24,6 +24,7 @@ class InventoryItemController extends Controller
         $search = $request->string('search')->trim()->value();
 
         $items = InventoryItem::with(['product', 'branch', 'counter', 'supplier'])
+            ->withCount(array_keys(InventoryItem::DELETE_GUARDS))
             ->when($request->integer('branch_id'), fn ($query, int $branchId) => $query->where('branch_id', $branchId))
             ->when($request->string('status')->value(), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->string('metal_type')->value(), fn ($query, string $metal) => $query->whereHas('product', fn ($product) => $product->where('metal_type', $metal)))

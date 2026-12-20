@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Domains\Inventory;
 
+use App\Models\ActivityLog;
 use App\Models\HallmarkRecord;
 use App\Models\InventoryItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class HallmarkTest extends TestCase
@@ -75,14 +77,30 @@ class HallmarkTest extends TestCase
         $this->post(route('hallmark.store'), $this->hallmarkPayload($item))->assertSessionHasErrors('huid');
     }
 
-    public function test_piece_carrying_a_different_huid_is_not_overwritten(): void
+    public function test_piece_carrying_a_recorded_different_huid_is_not_overwritten(): void
     {
         $item = $this->makePiece(['huid' => 'OLD001']);
+        HallmarkRecord::create(['inventory_item_id' => $item->id, 'center_name' => 'X', 'dispatch_date' => now(), 'huid' => 'OLD001', 'status' => 'verified']);
 
-        $this->post(route('hallmark.store'), $this->hallmarkPayload($item))->assertSessionHasErrors('huid');
+        $this->post(route('hallmark.store'), $this->hallmarkPayload($item))
+            ->assertSessionHasErrors(['huid' => "Piece {$item->item_code} already carries HUID OLD001. Delete that hallmark record first if the HUID really has to change."]);
 
         $this->assertSame('OLD001', $item->fresh()->huid);
-        $this->assertSame(0, HallmarkRecord::where('inventory_item_id', $item->id)->count());
+        $this->assertSame(1, HallmarkRecord::where('inventory_item_id', $item->id)->count());
+    }
+
+    public function test_huid_without_a_hallmark_record_is_replaced_and_the_change_is_audited(): void
+    {
+        foreach (['ZZ99ZZ', 'LEGACY0001'] as $unbacked) {
+            $item = $this->makePiece(['huid' => $unbacked]);
+            $newHuid = 'N'.str_pad((string) $item->id, 5, '0', STR_PAD_LEFT);
+
+            $this->post(route('hallmark.store'), $this->hallmarkPayload($item, ['huid' => $newHuid]))->assertSessionHasNoErrors();
+
+            $this->assertSame($newHuid, $item->fresh()->huid);
+            $this->assertTrue(ActivityLog::where('module', 'Hallmark')->where('action', 'create')
+                ->where('description', 'like', "%replacing unrecorded HUID {$unbacked}%")->exists());
+        }
     }
 
     public function test_same_huid_can_be_recorded_again_for_its_own_piece(): void
@@ -118,6 +136,17 @@ class HallmarkTest extends TestCase
             ->assertSessionHasErrors(['dispatch_date', 'purity_verified']);
     }
 
+    public function test_today_in_india_is_accepted_as_dispatch_date_while_utc_is_still_on_the_day_before(): void
+    {
+        $item = $this->makePiece();
+        $this->travelTo(Carbon::parse('2026-12-21 20:00:00', 'UTC'));
+
+        $this->post(route('hallmark.store'), $this->hallmarkPayload($item, ['dispatch_date' => '2026-12-22']))
+            ->assertSessionHasNoErrors();
+        $this->post(route('hallmark.store'), $this->hallmarkPayload($item, ['dispatch_date' => '2026-12-23']))
+            ->assertSessionHasErrors(['dispatch_date' => 'The dispatch date cannot be in the future.']);
+    }
+
     public function test_sold_piece_is_refused(): void
     {
         $item = $this->makePiece(['status' => 'sold']);
@@ -150,6 +179,21 @@ class HallmarkTest extends TestCase
         $this->delete(route('hallmark.destroy', $record))->assertSessionHasNoErrors();
 
         $this->assertSame('KEEP01', $item->fresh()->huid);
+    }
+
+    public function test_deleting_one_of_two_records_with_the_same_huid_keeps_it_on_the_piece(): void
+    {
+        $item = $this->makePiece();
+        $this->post(route('hallmark.store'), $this->hallmarkPayload($item, ['status' => 'received']))->assertSessionHasNoErrors();
+        $this->post(route('hallmark.store'), $this->hallmarkPayload($item))->assertSessionHasNoErrors();
+        $received = HallmarkRecord::where('inventory_item_id', $item->id)->where('status', 'received')->sole();
+
+        $this->delete(route('hallmark.destroy', $received))->assertSessionHasNoErrors();
+
+        $item->refresh();
+        $this->assertSame('HM12AB', $item->huid);
+        $this->assertSame('BIS Mumbai Assaying Center', $item->hallmark_center);
+        $this->assertSame(1, HallmarkRecord::where('inventory_item_id', $item->id)->where('huid', 'HM12AB')->count());
     }
 
     public function test_record_of_a_sold_piece_cannot_be_deleted(): void

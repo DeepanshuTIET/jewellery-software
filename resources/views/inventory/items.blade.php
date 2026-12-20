@@ -173,7 +173,7 @@
                             </td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @can('manage', 'inventory')
-                                    @if($it->status !== 'sold')
+                                    @if($it->isDeletable())
                                         <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" data-confirm="Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?">
                                             @csrf
                                             @method('DELETE')

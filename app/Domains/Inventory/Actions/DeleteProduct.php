@@ -23,10 +23,7 @@ class DeleteProduct
             $product = Product::whereKey($product->getKey())->lockForUpdate()->firstOrFail();
             $label = "product {$product->sku} ({$product->name})";
 
-            DeleteGuard::ensureUnused($product, $label, [
-                'inventoryItems' => 'inventory piece(s)',
-                'wishlists' => 'customer wishlist entr(ies)',
-            ]);
+            DeleteGuard::ensureUnused($product, $label, Product::DELETE_GUARDS);
 
             $product->delete();
             AuditService::log('Products', 'delete', "Deleted {$label} (#{$product->id})");

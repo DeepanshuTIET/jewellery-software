@@ -66,6 +66,18 @@ class ManufacturingOrderTest extends TestCase
         $this->assertFalse(ManufacturingOrder::where('design_name', 'Temple Bangle')->exists());
     }
 
+    public function test_create_rejects_a_purity_the_metal_is_not_sold_in(): void
+    {
+        $this->post(route('workshop.mfg.store'), $this->validJob(['metal_type' => 'Silver', 'purity' => '22K']))
+            ->assertSessionHasErrors(['purity' => 'Silver is not sold in 22K. Choose one of: 999, 925.']);
+        $this->post(route('workshop.mfg.store'), $this->validJob(['metal_type' => 'Gold', 'purity' => '925']))
+            ->assertSessionHasErrors('purity');
+
+        $this->assertFalse(ManufacturingOrder::where('design_name', 'Temple Bangle')->exists());
+
+        $this->post(route('workshop.mfg.store'), $this->validJob(['metal_type' => 'Silver', 'purity' => '925']))->assertSessionHasNoErrors();
+    }
+
     public function test_stage_moves_forward_skipping_steps_and_is_audited(): void
     {
         $order = $this->job();

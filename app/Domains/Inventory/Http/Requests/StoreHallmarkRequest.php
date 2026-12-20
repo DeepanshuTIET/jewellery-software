@@ -13,6 +13,9 @@ use Illuminate\Validation\Validator;
  * A HUID is only issued once a piece is back from the centre, so it is refused on a dispatch and
  * required on a verification. It must not belong to any other piece or hallmark record. The piece's
  * own state (sold, already carrying a different HUID) is re-checked by RecordHallmark under a lock.
+ *
+ * The dispatch date may be up to one day past the server's date: the app clock is UTC, so for a
+ * showroom ahead of UTC (India, +5:30) its own "today" is the UTC tomorrow for part of the day.
  */
 class StoreHallmarkRequest extends FormRequest
 {
@@ -38,7 +41,7 @@ class StoreHallmarkRequest extends FormRequest
         return [
             'inventory_item_id' => ['required', 'integer', 'exists:inventory_items,id'],
             'center_name' => ['required', 'string', 'max:255'],
-            'dispatch_date' => ['required', 'date', 'before_or_equal:today'],
+            'dispatch_date' => ['required', 'date', 'before_or_equal:tomorrow'],
             'status' => ['required', Rule::in(['dispatched', 'received', 'verified'])],
             'huid' => [
                 'nullable', 'required_if:status,verified', 'prohibited_if:status,dispatched',

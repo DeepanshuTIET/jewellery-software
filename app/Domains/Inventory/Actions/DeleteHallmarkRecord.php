@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Deletes a hallmark record. If the piece still carries this record's HUID, the HUID (and its
- * hallmark centre and date) is unlinked from the piece too; a different HUID on the piece is left alone.
+ * Deletes a hallmark record. If the piece still carries this record's HUID and no other record on the
+ * piece holds that HUID, the HUID (and its hallmark centre and date) is unlinked from the piece too; a
+ * different HUID on the piece, or one another record still backs, is left alone.
  * Records of sold pieces stay: the HUID printed on the invoice must remain traceable.
  */
 class DeleteHallmarkRecord
@@ -30,7 +31,8 @@ class DeleteHallmarkRecord
                 DeleteGuard::refuse("Can't delete hallmark record {$label}: piece {$item->item_code} has been sold.");
             }
 
-            $unlinked = $item !== null && $record->huid !== null && $item->huid === $record->huid;
+            $unlinked = $item !== null && $record->huid !== null && $item->huid === $record->huid
+                && ! HallmarkRecord::where('inventory_item_id', $item->id)->where('huid', $record->huid)->whereKeyNot($record->id)->exists();
 
             if ($unlinked) {
                 $item->update(['huid' => null, 'hallmark_center' => null, 'hallmark_date' => null]);

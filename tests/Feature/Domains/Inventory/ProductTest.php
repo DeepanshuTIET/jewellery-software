@@ -109,4 +109,19 @@ class ProductTest extends TestCase
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
         $this->assertAudited('Products', 'delete');
     }
+
+    public function test_delete_button_is_shown_only_for_products_without_pieces_or_wishlists(): void
+    {
+        $withPieces = Product::has('inventoryItems')->firstOrFail();
+        $unused = Product::create($this->productPayload(['sku' => 'SKU-UNUSED', 'status' => 'active']));
+
+        $this->get(route('products.index', ['search' => $withPieces->sku]))
+            ->assertOk()
+            ->assertSee($withPieces->sku)
+            ->assertDontSee('action="'.route('products.destroy', $withPieces).'"', false);
+
+        $this->get(route('products.index', ['search' => $unused->sku]))
+            ->assertOk()
+            ->assertSee('action="'.route('products.destroy', $unused).'"', false);
+    }
 }

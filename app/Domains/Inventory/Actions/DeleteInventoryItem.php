@@ -28,12 +28,7 @@ class DeleteInventoryItem
                 DeleteGuard::refuse("Can't delete {$label}: it has been sold. Its sale record must keep pointing at it.");
             }
 
-            DeleteGuard::ensureUnused($item, $label, [
-                'invoiceItems' => 'invoice line(s)',
-                'stones' => 'stone(s) set in it',
-                'transferItems' => 'stock transfer(s)',
-                'adjustments' => 'stock adjustment(s)',
-            ]);
+            DeleteGuard::ensureUnused($item, $label, InventoryItem::DELETE_GUARDS);
 
             $item->delete();
             AuditService::log('Inventory', 'delete', "Deleted inventory {$label} (#{$item->id})");
