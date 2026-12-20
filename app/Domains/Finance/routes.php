@@ -7,11 +7,13 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\FinanceController;
+use App\Domains\Finance\Http\Controllers\ExpenseController;
+use App\Domains\Finance\Http\Controllers\FinanceController;
+use App\Domains\Finance\Http\Controllers\VoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index')->middleware("can:module,'accounts'");
-Route::post('/finance/vouchers', [FinanceController::class, 'storeVoucher'])->name('finance.vouchers.store')->middleware("can:module,'accounts'");
-Route::delete('/finance/vouchers/{voucher}', [FinanceController::class, 'destroyVoucher'])->name('finance.vouchers.destroy')->middleware("can:manage,'accounts'");
-Route::post('/finance/expenses', [FinanceController::class, 'storeExpense'])->name('finance.expenses.store')->middleware("can:module,'accounts'");
-Route::delete('/finance/expenses/{expense}', [FinanceController::class, 'destroyExpense'])->name('finance.expenses.destroy')->middleware("can:manage,'accounts'");
+Route::post('/finance/vouchers', [VoucherController::class, 'store'])->name('finance.vouchers.store')->middleware("can:module,'accounts'");
+Route::delete('/finance/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('finance.vouchers.destroy')->middleware("can:manage,'accounts'");
+Route::post('/finance/expenses', [ExpenseController::class, 'store'])->name('finance.expenses.store')->middleware("can:module,'accounts'");
+Route::delete('/finance/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('finance.expenses.destroy')->middleware("can:manage,'accounts'");

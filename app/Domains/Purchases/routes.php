@@ -7,12 +7,14 @@
  * Both always pass while "Enforce role permissions" is off (Showroom Settings).
  */
 
-use App\Http\Controllers\PurchaseSupplierController;
+use App\Domains\Purchases\Http\Controllers\PurchaseInvoiceController;
+use App\Domains\Purchases\Http\Controllers\SupplierController;
+use App\Domains\Purchases\Http\Controllers\SupplierPaymentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/purchases', [PurchaseSupplierController::class, 'index'])->name('purchases.index')->middleware("can:module,'purchases'");
-Route::post('/suppliers', [PurchaseSupplierController::class, 'storeSupplier'])->name('suppliers.store')->middleware("can:module,'purchases'");
-Route::delete('/suppliers/{supplier}', [PurchaseSupplierController::class, 'destroySupplier'])->name('suppliers.destroy')->middleware("can:manage,'purchases'");
-Route::post('/purchase-invoices', [PurchaseSupplierController::class, 'storePurchaseInvoice'])->name('purchases.store')->middleware("can:module,'purchases'");
-Route::delete('/purchase-invoices/{purchaseInvoice}', [PurchaseSupplierController::class, 'destroyPurchaseInvoice'])->name('purchases.destroy')->middleware("can:manage,'purchases'");
-Route::post('/supplier-payments', [PurchaseSupplierController::class, 'paySupplier'])->name('suppliers.pay')->middleware("can:module,'purchases'");
+Route::get('/purchases', [PurchaseInvoiceController::class, 'index'])->name('purchases.index')->middleware("can:module,'purchases'");
+Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store')->middleware("can:module,'purchases'");
+Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy')->middleware("can:manage,'purchases'");
+Route::post('/purchase-invoices', [PurchaseInvoiceController::class, 'store'])->name('purchases.store')->middleware("can:module,'purchases'");
+Route::delete('/purchase-invoices/{purchaseInvoice}', [PurchaseInvoiceController::class, 'destroy'])->name('purchases.destroy')->middleware("can:manage,'purchases'");
+Route::post('/supplier-payments', [SupplierPaymentController::class, 'store'])->name('suppliers.pay')->middleware("can:module,'purchases'");

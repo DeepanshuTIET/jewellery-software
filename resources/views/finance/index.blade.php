@@ -34,15 +34,19 @@
         <!-- Post Voucher & Expense -->
         <div class="space-y-6">
             <div class="bg-white rounded-xl border border-slate-200 p-5">
-                <h2 class="text-sm font-semibold text-slate-800 mb-3">Post Payment / Receipt / Journal Voucher</h2>
-                <form action="{{ route('finance.vouchers.store') }}" method="POST" class="space-y-2.5 text-xs">
+                <h2 class="text-sm font-semibold text-slate-800 mb-3">Post Payment / Receipt / Contra / Journal Voucher</h2>
+                <form action="{{ route('finance.vouchers.store') }}" method="POST" class="space-y-2.5 text-xs" x-data="{ voucherType: @js(old('_form') === 'finance.vouchers.store' ? old('type', array_key_first($voucherTypes)) : array_key_first($voucherTypes)) }">
                     @csrf
                     <input type="hidden" name="_form" value="finance.vouchers.store">
                     <div class="grid grid-cols-2 gap-2">
                         <x-select scope="finance.vouchers.store" id="voucher-branch" label="Branch" name="branch_id" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</x-select>
-                        <x-select scope="finance.vouchers.store" id="voucher-type" label="Voucher type" name="type" class="border border-slate-300 rounded-lg px-2 py-2"><option value="receipt">Receipt</option><option value="payment">Payment</option><option value="journal">Journal</option><option value="contra">Contra</option></x-select>
+                        <x-select scope="finance.vouchers.store" id="voucher-type" label="Voucher type" name="type" x-model="voucherType" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($voucherTypes as $value => $typeLabel)<option value="{{ $value }}">{{ $typeLabel }}</option>@endforeach</x-select>
                     </div>
                     <x-select scope="finance.vouchers.store" id="voucher-account" label="Account" name="account_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($accounts as $a)<option value="{{ $a->id }}">{{ $a->code }} - {{ $a->name }}</option>@endforeach</x-select>
+                    <div x-show="voucherType === 'contra'" x-cloak>
+                        <x-select scope="finance.vouchers.store" id="voucher-contra-account" label="Move to account" name="contra_account_id" x-bind:disabled="voucherType !== 'contra'" class="border border-slate-300 rounded-lg px-3 py-2"><option value="">None</option>@foreach($accounts as $a)<option value="{{ $a->id }}">{{ $a->code }} - {{ $a->name }}</option>@endforeach</x-select>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Receipt adds to the account, payment takes from it, contra moves the amount to the second account, journal is a record only.</p>
                     <div class="grid grid-cols-2 gap-2">
                         <x-input scope="finance.vouchers.store" id="voucher-amount" label="Amount ₹" type="number" min="0" step="0.01" inputmode="decimal" name="amount" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                         <x-input scope="finance.vouchers.store" id="voucher-date" label="Date" type="date" name="voucher_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
@@ -62,7 +66,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <x-input scope="finance.expenses.store" id="expense-amount" label="Amount ₹" type="number" min="0" step="0.01" inputmode="decimal" name="amount" required class="border border-slate-300 rounded-lg px-2 py-2" />
                         <x-input scope="finance.expenses.store" id="expense-date" label="Date" type="date" name="expense_date" value="{{ date('Y-m-d') }}" required class="border border-slate-300 rounded-lg px-2 py-2" />
-                        <x-select scope="finance.expenses.store" id="expense-paid-via" label="Paid via" name="paid_via" class="border border-slate-300 rounded-lg px-2 py-2"><option value="cash">Cash</option><option value="bank">Bank</option><option value="upi">UPI</option></x-select>
+                        <x-select scope="finance.expenses.store" id="expense-paid-via" label="Paid via" name="paid_via" class="border border-slate-300 rounded-lg px-2 py-2">@foreach($paidViaOptions as $value => $paidViaLabel)<option value="{{ $value }}">{{ $paidViaLabel }}</option>@endforeach</x-select>
                     </div>
                     <x-input scope="finance.expenses.store" id="expense-description" label="Description" type="text" name="description" required class="border border-slate-300 rounded-lg px-3 py-2" />
                     <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Save Expense</button>
@@ -103,14 +107,19 @@
                                 <tr>
                                     <td class="px-2 py-2 font-bold">{{ $v->voucher_no }}</td>
                                     <td class="px-2 py-2 uppercase">{{ $v->type }}</td>
-                                    <td class="px-2 py-2">{{ $v->narration }}</td>
+                                    <td class="px-2 py-2">
+                                        {{ $v->narration }}
+                                        <span class="block text-[11px] text-slate-500">{{ $v->account->name ?? '' }}@if($v->type === 'contra' && $v->contraAccount) &rarr; {{ $v->contraAccount->name }}@endif</span>
+                                    </td>
                                     <td class="px-2 py-2 text-right font-semibold">@inr($v->amount, 2)</td>
                                     <td class="px-2 py-2 text-right whitespace-nowrap">
-                                        <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }}?">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-rose-600 hover:underline">Delete</button>
-                                        </form>
+                                        @can('manage', 'accounts')
+                                            <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" data-confirm="Delete voucher {{ $v->voucher_no }} and reverse its balance change?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-600 hover:underline">Delete</button>
+                                            </form>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
@@ -132,11 +141,13 @@
                                     <td class="px-2 py-2">{{ $e->description }}</td>
                                     <td class="px-2 py-2 text-right font-semibold text-rose-600">@inr($e->amount, 2)</td>
                                     <td class="px-2 py-2 text-right whitespace-nowrap">
-                                        <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" data-confirm="Delete expense {{ $e->category }}?">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-rose-600 hover:underline">Delete</button>
-                                        </form>
+                                        @can('manage', 'accounts')
+                                            <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" data-confirm="Delete expense {{ $e->category }}?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-600 hover:underline">Delete</button>
+                                            </form>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty
