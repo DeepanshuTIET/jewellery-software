@@ -25,7 +25,7 @@
                     <x-select scope="inventory.store" id="item-counter" label="Counter" name="counter_id" class="border border-slate-300 rounded-lg px-2.5 py-2">
                         <option value="">None</option>
                         @foreach($counters as $c)
-                            <option value="{{ $c->id }}">{{ $c->name }}</option>
+                            <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->branch->code ?? '' }})</option>
                         @endforeach
                     </x-select>
                 </div>
@@ -36,7 +36,10 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <x-select scope="inventory.store" id="item-purity" label="Purity" name="purity" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                        <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
+                        <option value="">Same as product</option>
+                        @foreach($purities as $purity)
+                            <option value="{{ $purity }}" @selected(old('_form') === 'inventory.store' && old('purity') === $purity)>{{ $purity }}</option>
+                        @endforeach
                     </x-select>
                     <x-input scope="inventory.store" id="item-huid" label="HUID" name="huid" placeholder="6 characters" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
@@ -68,7 +71,7 @@
                 <x-select scope="inventory.transfer" id="transfer-counter" label="To counter" name="to_counter_id" class="border border-slate-300 rounded-lg px-3 py-2">
                     <option value="">None</option>
                     @foreach($counters as $c)
-                        <option value="{{ $c->id }}">{{ $c->name }}</option>
+                        <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->branch->code ?? '' }})</option>
                     @endforeach
                 </x-select>
                 <x-input scope="inventory.transfer" id="transfer-notes" label="Notes" name="notes" class="border border-slate-300 rounded-lg px-3 py-2" />
@@ -95,7 +98,7 @@
                 @csrf
                 <input type="hidden" name="_form" value="inventory.adjust">
                 <x-select scope="inventory.adjust" id="adjust-item" label="Piece" name="inventory_item_id" required class="border border-slate-300 rounded-lg px-3 py-2">
-                    @foreach($items as $it)
+                    @foreach($items->where('status', '!=', 'sold') as $it)
                         <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->net_weight }}g ({{ $it->status }})</option>
                     @endforeach
                 </x-select>
@@ -169,11 +172,15 @@
                                 <x-status-badge :status="$it->status" />
                             </td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" data-confirm="Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition">Delete</button>
-                                </form>
+                                @can('manage', 'inventory')
+                                    @if($it->status !== 'sold')
+                                        <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" data-confirm="Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition">Delete</button>
+                                        </form>
+                                    @endif
+                                @endcan
                             </td>
                         </tr>
                     @empty

@@ -22,10 +22,14 @@
                     <option>Ring</option><option>Necklace</option><option>Chain</option><option>Bracelet</option><option>Earrings</option><option>Bangles</option><option>Pendant</option><option>Coins</option>
                 </x-select>
                 <x-select id="product-metal" label="Metal" name="metal_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                    <option>Gold</option><option>Silver</option><option>Platinum</option>
+                    @foreach($metals as $metal)
+                        <option value="{{ $metal }}" @selected(old('metal_type') === $metal)>{{ $metal }}</option>
+                    @endforeach
                 </x-select>
                 <x-select id="product-purity" label="Purity" name="purity" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                    <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
+                    @foreach($purities as $purity)
+                        <option value="{{ $purity }}" @selected(old('purity', '22K') === $purity)>{{ $purity }}</option>
+                    @endforeach
                 </x-select>
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -80,11 +84,13 @@
                             <td class="px-3 py-2 text-xs">{{ $p->making_charge_value }} ({{ $p->making_charge_type }}) · W: {{ $p->wastage_pct }}%</td>
                             <td class="px-3 py-2 text-center font-bold {{ $p->available_count > 0 ? 'text-emerald-700' : 'text-rose-600' }}">{{ $p->available_count }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('products.destroy', $p) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete product {{ $p->sku }} ({{ $p->name }})?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition">Delete</button>
-                                </form>
+                                @can('manage', 'inventory')
+                                    <form action="{{ route('products.destroy', $p) }}" method="POST" class="inline" data-confirm="Are you sure you want to delete product {{ $p->sku }} ({{ $p->name }})?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition">Delete</button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

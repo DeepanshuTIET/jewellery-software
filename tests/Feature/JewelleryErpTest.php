@@ -220,12 +220,23 @@ class JewelleryErpTest extends TestCase
         $admin = User::where('email', 'admin@jewelerp.in')->firstOrFail();
         $this->actingAs($admin);
 
+        // A product that still has stock pieces keeps its history.
         $product = Product::firstOrFail();
-        $prodId = $product->id;
+        $this->delete(route('products.destroy', $product))->assertRedirect()->assertSessionHasErrors('delete');
+        $this->assertDatabaseHas('products', ['id' => $product->id]);
 
-        $response = $this->delete(route('products.destroy', $product));
-        $response->assertRedirect();
-        $this->assertDatabaseMissing('products', ['id' => $prodId]);
+        $unused = Product::create([
+            'sku' => 'SKU-DEL-1',
+            'name' => 'Unused',
+            'category_id' => $product->category_id,
+            'product_type' => 'Ring',
+            'metal_type' => 'Gold',
+            'purity' => '22K',
+            'making_charge_type' => 'per_gram',
+            'making_charge_value' => 0,
+        ]);
+        $this->delete(route('products.destroy', $unused))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('products', ['id' => $unused->id]);
     }
 
     public function test_inventory_item_deletion(): void

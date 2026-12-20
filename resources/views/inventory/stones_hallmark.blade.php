@@ -12,7 +12,9 @@
                 @csrf
                 <div class="grid grid-cols-3 gap-2">
                     <x-select id="stone-type" label="Stone type" name="stone_type" class="border border-slate-300 rounded-lg px-2.5 py-2">
-                        <option>Diamond</option><option>Ruby</option><option>Emerald</option><option>Sapphire</option><option>Other</option>
+                        @foreach($stoneTypes as $stoneType)
+                            <option value="{{ $stoneType }}" @selected(old('stone_type') === $stoneType)>{{ $stoneType }}</option>
+                        @endforeach
                     </x-select>
                     <x-input id="stone-shape" label="Shape" name="shape" placeholder="Round, Oval" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                     <x-input id="stone-cut" label="Cut" name="cut" placeholder="Ideal, Excellent" class="border border-slate-300 rounded-lg px-2.5 py-2" />
@@ -57,11 +59,17 @@
                                 <td class="px-2 py-2 text-right font-semibold">@inr($s->selling_price, 0)</td>
                                 <td class="px-2 py-2 text-center"><x-status-badge :status="$s->status" /></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" data-confirm="Delete diamond/gemstone {{ $s->stone_code }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
-                                    </form>
+                                    @can('manage', 'inventory')
+                                        @if($s->status === 'in_stock' && ! $s->inventory_item_id)
+                                            <form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" data-confirm="Delete diamond/gemstone {{ $s->stone_code }}?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-600 hover:underline">Delete</button>
+                                            </form>
+                                        @else
+                                            <span class="text-slate-400">{{ $s->inventoryItem->item_code ?? '' }}</span>
+                                        @endif
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -90,7 +98,12 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <x-input id="hallmark-huid" label="HUID" name="huid" placeholder="6 characters" class="border border-slate-300 rounded-lg px-2.5 py-2" />
-                    <x-input id="hallmark-purity" label="Purity verified" name="purity_verified" value="22K" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-select id="hallmark-purity" label="Purity verified" name="purity_verified" class="border border-slate-300 rounded-lg px-2.5 py-2">
+                        <option value="">Same as piece</option>
+                        @foreach($purities as $purity)
+                            <option value="{{ $purity }}" @selected(old('purity_verified') === $purity)>{{ $purity }}</option>
+                        @endforeach
+                    </x-select>
                     <x-input id="hallmark-charges" label="Charges ₹" type="number" min="0" step="1" inputmode="decimal" name="charges" value="45" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <x-select id="hallmark-status" label="Status" name="status" class="w-full border border-slate-300 rounded-lg px-3 py-2">
@@ -123,11 +136,15 @@
                                 <td class="px-2 py-2 font-mono font-bold text-amber-700">{{ $h->huid ?? '-' }}</td>
                                 <td class="px-2 py-2 text-center"><x-status-badge :status="$h->status" /></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" data-confirm="Delete hallmark record #{{ $h->id }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:underline">Delete</button>
-                                    </form>
+                                    @can('manage', 'inventory')
+                                        @if(($h->inventoryItem->status ?? null) !== 'sold')
+                                            <form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" data-confirm="Delete hallmark record #{{ $h->id }}{{ $h->huid && $h->huid === ($h->inventoryItem->huid ?? null) ? ' and unlink HUID '.$h->huid.' from the piece' : '' }}?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-600 hover:underline">Delete</button>
+                                            </form>
+                                        @endif
+                                    @endcan
                                 </td>
                             </tr>
                         @empty

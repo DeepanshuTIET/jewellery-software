@@ -12,7 +12,16 @@
 <div class="space-y-4">
     <div class="no-print flex items-center justify-between">
         <p class="text-sm text-slate-600">Bulk jewellery hang-tags with Item Code, Barcode, Purity, Gross/Net Weight, and HUID.</p>
-        <button type="button" data-print class="btn inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"><x-icon name="printer" class="w-4 h-4" /> Print all tags</button>
+        @if($items->isNotEmpty())
+            {{-- data-print opens the print dialog; the form then logs one print per tag on the sheet. --}}
+            <form action="{{ route('inventory.labels.print') }}" method="POST">
+                @csrf
+                @foreach($items as $item)
+                    <input type="hidden" name="ids[]" value="{{ $item->id }}">
+                @endforeach
+                <button type="submit" data-print class="btn inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"><x-icon name="printer" class="w-4 h-4" /> Print all tags</button>
+            </form>
+        @endif
     </div>
 
     <div class="label-sheet grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

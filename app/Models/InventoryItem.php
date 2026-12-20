@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InventoryItem extends Model
 {
@@ -45,5 +46,29 @@ class InventoryItem extends Model
     {
         return $this->hasMany(HallmarkRecord::class);
     }
-}
 
+    public function invoiceItems(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function stones(): HasMany
+    {
+        return $this->hasMany(DiamondStone::class);
+    }
+
+    public function transferItems(): HasMany
+    {
+        return $this->hasMany(StockTransferItem::class);
+    }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(StockAdjustment::class);
+    }
+
+    public function labelPrintLogs(): HasMany
+    {
+        return $this->hasMany(LabelPrintLog::class);
+    }
+}
