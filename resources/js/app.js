@@ -8,6 +8,38 @@ window.Chart = Chart;
 
 Alpine.data('jewelleryPos', jewelleryPos);
 
+// Page shell: the sidebar is a drawer below the lg breakpoint (1024px).
+// inert is set imperatively so focus can move in the same tick as open/close.
+Alpine.data('appShell', () => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    return {
+        navOpen: false,
+        init() {
+            this.applyInert();
+            desktopQuery.addEventListener('change', () => {
+                this.navOpen = false;
+                this.applyInert();
+            });
+        },
+        applyInert() {
+            const drawer = !desktopQuery.matches;
+            this.$refs.nav.inert = drawer && !this.navOpen;
+            this.$refs.main.inert = drawer && this.navOpen;
+        },
+        openNav() {
+            this.navOpen = true;
+            this.applyInert();
+            this.$refs.navClose.focus();
+        },
+        closeNav() {
+            if (!this.navOpen) return;
+            this.navOpen = false;
+            this.applyInert();
+            this.$refs.navToggle.focus();
+        },
+    };
+});
+
 // Old gold preview uses the same rules as JewelleryPriceCalculator::calculateOldGold.
 Alpine.data('oldGoldValuation', (rate) => ({
     gross: 10,

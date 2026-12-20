@@ -36,35 +36,37 @@
             </div>
         </div>
 
-        <table class="w-full border-collapse text-xs mb-4">
-            <thead>
-                <tr class="border-y border-slate-300 bg-slate-50">
-                    <th class="py-2 px-2 text-left">Item / HUID</th>
-                    <th class="py-2 px-2 text-right">Net Wt</th>
-                    <th class="py-2 px-2 text-right">Rate</th>
-                    <th class="py-2 px-2 text-right">Making</th>
-                    <th class="py-2 px-2 text-right">GST</th>
-                    <th class="py-2 px-2 text-right">Total</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @foreach($invoice->items as $item)
-                    <tr>
-                        <td class="py-2 px-2">
-                            <div class="font-medium">{{ $item->product_name }} ({{ $item->purity }})</div>
-                            @if($item->inventoryItem?->huid)
-                                <div class="text-[10px] text-slate-500">HUID: {{ $item->inventoryItem->huid }}</div>
-                            @endif
-                        </td>
-                        <td class="py-2 px-2 text-right">{{ number_format($item->net_weight, 3) }}g</td>
-                        <td class="py-2 px-2 text-right">₹{{ number_format($item->metal_rate, 0) }}</td>
-                        <td class="py-2 px-2 text-right">₹{{ number_format($item->making_charge_amount, 2) }}</td>
-                        <td class="py-2 px-2 text-right">₹{{ number_format($item->gst_amount, 2) }}</td>
-                        <td class="py-2 px-2 text-right font-semibold">₹{{ number_format($item->line_total, 2) }}</td>
+        <div class="table-scroll">
+            <table class="w-full border-collapse text-xs mb-4">
+                <thead>
+                    <tr class="border-y border-slate-300 bg-slate-50">
+                        <th class="py-2 px-2 text-left">Item / HUID</th>
+                        <th class="py-2 px-2 text-right">Net Wt</th>
+                        <th class="py-2 px-2 text-right">Rate</th>
+                        <th class="py-2 px-2 text-right">Making</th>
+                        <th class="py-2 px-2 text-right">GST</th>
+                        <th class="py-2 px-2 text-right">Total</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($invoice->items as $item)
+                        <tr>
+                            <td class="py-2 px-2">
+                                <div class="font-medium">{{ $item->product_name }} ({{ $item->purity }})</div>
+                                @if($item->inventoryItem?->huid)
+                                    <div class="text-[10px] text-slate-500">HUID: {{ $item->inventoryItem->huid }}</div>
+                                @endif
+                            </td>
+                            <td class="py-2 px-2 text-right">{{ number_format($item->net_weight, 3) }}g</td>
+                            <td class="py-2 px-2 text-right">₹{{ number_format($item->metal_rate, 0) }}</td>
+                            <td class="py-2 px-2 text-right">₹{{ number_format($item->making_charge_amount, 2) }}</td>
+                            <td class="py-2 px-2 text-right">₹{{ number_format($item->gst_amount, 2) }}</td>
+                            <td class="py-2 px-2 text-right font-semibold">₹{{ number_format($item->line_total, 2) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
         @php
             // Print a GST % only when every line shares one rate; otherwise it would be wrong for some lines.

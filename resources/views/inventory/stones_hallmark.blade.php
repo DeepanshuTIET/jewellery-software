@@ -36,7 +36,7 @@
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Diamond & Gemstone Inventory</h3>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full text-xs">
                     <thead class="bg-slate-50 text-slate-500 uppercase">
                         <tr>
@@ -102,7 +102,7 @@
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Hallmarking & HUID History</h3>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full text-xs">
                     <thead class="bg-slate-50 text-slate-500 uppercase">
                         <tr>

@@ -13,7 +13,7 @@
             </form>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full text-sm">
                 <thead class="text-xs text-slate-500 uppercase bg-slate-50">
                     <tr>

@@ -61,7 +61,7 @@
 
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
         <h2 class="text-base font-semibold text-slate-800 mb-4">Old Gold Receipts & Refinery Transfers</h2>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr>

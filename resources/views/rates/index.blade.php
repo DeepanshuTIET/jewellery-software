@@ -91,7 +91,7 @@
         <!-- Rate History -->
         <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-semibold text-slate-800 mb-4">Rate Update History</h2>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full text-sm">
                     <thead class="text-xs text-slate-500 uppercase bg-slate-50">
                         <tr>

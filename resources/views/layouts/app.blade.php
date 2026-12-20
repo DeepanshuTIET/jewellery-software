@@ -4,145 +4,140 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'JewelERP — Complete Jewellery Shop Management')</title>
+    <title>@hasSection('header')@yield('header') · {{ $businessName }}@else{{ $businessName }} — Jewellery Shop Management @endif</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-<div class="min-h-screen flex">
-    <!-- Sidebar -->
-    <aside class="no-print w-64 bg-slate-900 text-slate-200 flex-shrink-0 flex flex-col border-r border-slate-800">
+@php
+    // [route name, active pattern(s), label, icon]
+    $navSections = [
+        'Overview' => [
+            ['dashboard', 'dashboard', 'Dashboard & Analytics', 'chart'],
+            ['rates.index', 'rates.*', 'Metal Rates', 'coins'],
+        ],
+        'Billing & Exchange' => [
+            ['pos.index', 'pos.index', 'Jewellery POS', 'receipt'],
+            ['pos.invoices', ['pos.invoices', 'pos.invoice'], 'Invoices & Returns', 'return'],
+            ['old_gold.index', 'old_gold.*', 'Old Gold Exchange', 'scale'],
+        ],
+        'Catalog & Vault' => [
+            ['products.index', 'products.*', 'Product Master', 'ring'],
+            ['inventory.index', 'inventory.index', 'Inventory & Stock', 'box'],
+            ['inventory.labels', 'inventory.labels', 'Barcode & Tags', 'tag'],
+            ['stones.hallmark', 'stones.hallmark', 'Diamonds & HUID', 'gem'],
+        ],
+        'Operations' => [
+            ['crm.index', 'crm.*', 'CRM, Loyalty & Ads', 'users'],
+            ['schemes.index', 'schemes.*', 'Gold Savings Schemes', 'bank'],
+            ['workshop.index', 'workshop.*', 'Karigar, Custom & Repair', 'tools'],
+            ['purchases.index', 'purchases.*', 'Suppliers & Purchases', 'truck'],
+        ],
+        'Finance & Admin' => [
+            ['finance.index', 'finance.*', 'Accounts & Finance', 'book'],
+            ['admin.staff', 'admin.staff', 'Staff & Attendance', 'id-card'],
+            ['admin.branches', 'admin.branches', 'Multi-Branch', 'building'],
+            ['admin.security', 'admin.security', 'Approvals & Audit', 'shield'],
+            ['admin.reports', 'admin.reports', 'BI Reports', 'trend'],
+            ['settings.index', 'settings.*', 'Showroom Settings', 'sliders'],
+        ],
+    ];
+@endphp
+<body class="bg-slate-50 text-slate-800 antialiased"
+      x-data="appShell"
+      @keydown.escape.window="closeNav()">
+<a href="#main" class="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-white text-slate-900 px-4 py-2 rounded-lg shadow-pop text-sm font-medium">Skip to content</a>
+
+<div class="min-h-screen lg:flex">
+    <!-- Backdrop for the mobile drawer -->
+    <div x-cloak x-show="navOpen" x-transition.opacity @click="closeNav()" class="no-print fixed inset-0 z-30 bg-slate-900/50 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Sidebar: static from lg, off-canvas drawer below -->
+    <aside id="app-nav" x-ref="nav"
+           :data-open="navOpen"
+           aria-label="Main"
+           class="no-print fixed inset-y-0 left-0 z-40 w-64 -translate-x-full data-[open=true]:translate-x-0 data-[open=true]:shadow-pop motion-safe:transition-transform duration-200 lg:static lg:translate-x-0 lg:shadow-none bg-slate-900 text-slate-200 shrink-0 flex flex-col border-r border-slate-800">
         <div class="px-5 py-4 border-b border-slate-800 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 font-bold text-lg shadow">
-                ✦
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 font-bold text-lg shadow" aria-hidden="true">✦</div>
+            <div class="min-w-0">
+                <div class="font-bold text-white tracking-tight truncate" title="{{ $businessName }}">{{ $businessName }}</div>
+                <div class="text-[11px] text-amber-400/90 uppercase tracking-wider truncate" title="{{ $businessTagline }}">{{ $businessTagline }}</div>
             </div>
-            <div>
-                <div class="font-bold text-white tracking-tight truncate max-w-[150px]" title="{{ $businessName }}">{{ $businessName }}</div>
-                <div class="text-[11px] text-amber-400/90 uppercase tracking-wider truncate max-w-[150px]" title="{{ $businessTagline }}">{{ $businessTagline }}</div>
-            </div>
+            <button type="button" x-ref="navClose" @click="closeNav()" aria-label="Close navigation"
+                    class="lg:hidden ml-auto -mr-1.5 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                <x-icon name="close" class="w-5 h-5" />
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm">
-            <div>
-                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Overview</div>
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('dashboard') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>📊</span> Dashboard & Analytics
-                </a>
-                <a href="{{ route('rates.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('rates.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🪙</span> Metal Rates
-                </a>
-            </div>
-
-            <div>
-                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Billing & Exchange</div>
-                <a href="{{ route('pos.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('pos.index') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🧾</span> Jewellery POS
-                </a>
-                <a href="{{ route('pos.invoices') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('pos.invoices', 'pos.invoice') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>↩️</span> Invoices & Returns
-                </a>
-                <a href="{{ route('old_gold.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('old_gold.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>⚖️</span> Old Gold Exchange
-                </a>
-            </div>
-
-            <div>
-                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Catalog & Vault</div>
-                <a href="{{ route('products.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('products.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>💍</span> Product Master
-                </a>
-                <a href="{{ route('inventory.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('inventory.index') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>📦</span> Inventory & Stock
-                </a>
-                <a href="{{ route('inventory.labels') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('inventory.labels') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🏷️</span> Barcode & Tags
-                </a>
-                <a href="{{ route('stones.hallmark') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('stones.hallmark') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>💎</span> Diamonds & HUID
-                </a>
-            </div>
-
-            <div>
-                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Operations</div>
-                <a href="{{ route('crm.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('crm.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>👥</span> CRM, Loyalty & Ads
-                </a>
-                <a href="{{ route('schemes.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('schemes.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🏦</span> Gold Savings Schemes
-                </a>
-                <a href="{{ route('workshop.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('workshop.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🛠️</span> Karigar, Custom & Repair
-                </a>
-                <a href="{{ route('purchases.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('purchases.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🚚</span> Suppliers & Purchases
-                </a>
-            </div>
-
-            <div>
-                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Finance & Admin</div>
-                <a href="{{ route('finance.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('finance.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>📒</span> Accounts & Finance
-                </a>
-                <a href="{{ route('admin.staff') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('admin.staff') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🪪</span> Staff & Attendance
-                </a>
-                <a href="{{ route('admin.branches') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('admin.branches') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🏢</span> Multi-Branch
-                </a>
-                <a href="{{ route('admin.security') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('admin.security') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>🔐</span> Approvals & Audit
-                </a>
-                <a href="{{ route('admin.reports') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('admin.reports') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>📈</span> BI Reports
-                </a>
-                <a href="{{ route('settings.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('settings.*') ? 'bg-amber-500/15 text-amber-300 font-medium' : 'hover:bg-slate-800/70' }}">
-                    <span>⚙️</span> Showroom Settings
-                </a>
-            </div>
+            @foreach($navSections as $section => $links)
+                <div>
+                    <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ $section }}</div>
+                    @foreach($links as [$routeName, $pattern, $label, $icon])
+                        @php $active = request()->routeIs(...(array) $pattern); @endphp
+                        <a href="{{ route($routeName) }}"
+                           @if($active) aria-current="page" @endif
+                           class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ $active ? 'bg-amber-500/15 text-amber-300 font-medium' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white' }}">
+                            <x-icon :name="$icon" class="w-[18px] h-[18px]" />
+                            <span>{{ $label }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            @endforeach
         </nav>
 
         <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-            <div class="font-medium text-slate-200">{{ auth()->user()->name }}</div>
+            <div class="font-medium text-slate-200 truncate">{{ auth()->user()->name }}</div>
             <div class="capitalize">{{ auth()->user()->role }} · {{ auth()->user()->branch->code ?? 'HQ' }}</div>
         </div>
     </aside>
 
     <!-- Main Content -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0" x-ref="main">
         <!-- Top Header -->
-        <header class="no-print bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4">
-            <h1 class="text-lg font-semibold text-slate-800">@yield('header', 'Dashboard')</h1>
+        <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button type="button" x-ref="navToggle" @click="openNav()"
+                    aria-controls="app-nav" aria-expanded="false" :aria-expanded="navOpen.toString()" aria-label="Open navigation"
+                    class="lg:hidden -ml-1.5 p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+                <x-icon name="menu" class="w-6 h-6" />
+            </button>
 
-            <div class="flex items-center gap-4 text-xs">
-                @php
-                    // latestRate() returns 0 when no approved rate exists; show that as "Not set", never as a price.
-                    $tickerRates = [
-                        '24K' => \App\Models\MetalRate::latestRate('Gold', '24K'),
-                        '22K' => \App\Models\MetalRate::latestRate('Gold', '22K'),
-                        'Silver' => \App\Models\MetalRate::latestRate('Silver', '999'),
-                    ];
-                @endphp
-                <a href="{{ route('rates.index') }}" class="hidden md:flex items-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-amber-900 font-medium hover:bg-amber-100" title="Today's approved rates">
-                    @foreach($tickerRates as $metal => $rate)
-                        @unless($loop->first)<span class="text-amber-300" aria-hidden="true">|</span>@endunless
-                        <span>{{ $metal }}: {{ $rate > 0 ? '₹'.number_format($rate, 0).'/g' : 'Not set' }}</span>
-                    @endforeach
-                </a>
-                <a href="{{ route('pos.index') }}" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg font-medium transition">+ New Bill</a>
+            <h1 class="flex-1 min-w-0 truncate text-base sm:text-lg font-semibold text-slate-800">@yield('header', 'Dashboard')</h1>
+
+            <div class="flex items-center gap-2 sm:gap-4 text-xs">
+                <a href="{{ route('pos.index') }}" class="bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-3.5 py-1.5 rounded-lg font-medium transition whitespace-nowrap">+ New bill</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="text-slate-500 hover:text-slate-800 font-medium px-2 py-1">Logout</button>
                 </form>
             </div>
+
+            @php
+                // latestRate() returns 0 when no approved rate exists; show that as "Not set", never as a price.
+                $tickerRates = [
+                    '24K' => \App\Models\MetalRate::latestRate('Gold', '24K'),
+                    '22K' => \App\Models\MetalRate::latestRate('Gold', '22K'),
+                    'Silver' => \App\Models\MetalRate::latestRate('Silver', '999'),
+                ];
+            @endphp
+            {{-- Own row on phones, inline from md. --}}
+            <a href="{{ route('rates.index') }}" title="Today's approved rates"
+               class="order-last md:order-none basis-full md:basis-auto flex items-center justify-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-xs text-amber-900 font-medium whitespace-nowrap overflow-x-auto hover:bg-amber-100">
+                @foreach($tickerRates as $metal => $rate)
+                    @unless($loop->first)<span class="text-amber-300" aria-hidden="true">|</span>@endunless
+                    <span>{{ $metal }}: {{ $rate > 0 ? '₹'.number_format($rate, 0).'/g' : 'Not set' }}</span>
+                @endforeach
+            </a>
         </header>
 
         <!-- Alerts -->
-        <div class="px-6 pt-4 no-print">
-            @if(session('success'))
-                <div x-data="{ open: true }" x-show="open" role="status" class="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-lg text-sm flex items-start justify-between gap-3">
-                    <span>{{ session('success') }}</span>
-                    <button type="button" @click="open = false" class="shrink-0 text-emerald-700 hover:text-emerald-900 leading-none text-lg" aria-label="Dismiss message">&times;</button>
-                </div>
-            @endif
+        <div class="px-4 sm:px-6 pt-4 no-print">
+            @foreach(['success' => 'bg-emerald-50 border-emerald-200 text-emerald-800', 'info' => 'bg-sky-50 border-sky-200 text-sky-800'] as $flashKey => $flashClasses)
+                @if(session($flashKey))
+                    <div x-data="{ open: true }" x-show="open" role="status" class="mb-3 border px-4 py-2.5 rounded-lg text-sm flex items-start justify-between gap-3 {{ $flashClasses }}">
+                        <span>{{ session($flashKey) }}</span>
+                        <button type="button" @click="open = false" class="shrink-0 opacity-70 hover:opacity-100 leading-none text-lg" aria-label="Dismiss message">&times;</button>
+                    </div>
+                @endif
+            @endforeach
             @if($errors->any())
                 <div role="alert" tabindex="-1" x-data x-init="$el.focus()" class="mb-3 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2.5 rounded-lg text-sm focus:outline-none">
                     <p class="font-medium">Please fix the following and try again:</p>
@@ -156,7 +151,7 @@
         </div>
 
         <!-- Page Body -->
-        <main class="flex-1 px-6 pb-8 pt-2">
+        <main id="main" tabindex="-1" class="flex-1 px-4 sm:px-6 pb-8 pt-2 focus:outline-none">
             @yield('content')
         </main>
     </div>
@@ -164,4 +159,3 @@
 @stack('scripts')
 </body>
 </html>
-

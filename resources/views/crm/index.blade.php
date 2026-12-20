@@ -223,7 +223,7 @@
                 <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg">Search</button>
             </form>
         </div>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
                     <tr>

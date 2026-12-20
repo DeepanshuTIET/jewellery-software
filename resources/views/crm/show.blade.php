@@ -39,21 +39,23 @@
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h3 class="text-sm font-semibold text-slate-800 mb-3">Purchase History</h3>
-            <table class="w-full text-xs">
-                <thead class="bg-slate-50 text-slate-500 uppercase">
-                    <tr><th class="px-2 py-2 text-left">Invoice</th><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-center">Status</th></tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($customer->invoices as $inv)
-                        <tr>
-                            <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
-                            <td class="px-2 py-2">{{ $inv->billed_at->format('d M Y') }}</td>
-                            <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
-                            <td class="px-2 py-2 text-center">{{ ucfirst($inv->status) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <div class="table-scroll">
+                <table class="w-full text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase">
+                        <tr><th class="px-2 py-2 text-left">Invoice</th><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-center">Status</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($customer->invoices as $inv)
+                            <tr>
+                                <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
+                                <td class="px-2 py-2">{{ $inv->billed_at->format('d M Y') }}</td>
+                                <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
+                                <td class="px-2 py-2 text-center">{{ ucfirst($inv->status) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">

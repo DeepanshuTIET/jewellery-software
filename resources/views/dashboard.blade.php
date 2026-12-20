@@ -81,14 +81,30 @@
     </div>
 
     <!-- Charts -->
+    @php
+        $salesPurchaseValues = [$totalSales, $totalPurchaseValue, $oldGoldValue, $stockValuation];
+        $hasSalesPurchaseData = collect($salesPurchaseValues)->sum() > 0;
+    @endphp
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-semibold text-slate-800 mb-3">24K Gold Rate Movement (₹/g)</h2>
-            <canvas id="rateChart" height="140"></canvas>
+            @if($rateHistory->isNotEmpty())
+                <div class="relative h-56">
+                    <canvas id="rateChart" role="img" aria-label="24K gold rate per gram over the last {{ $rateHistory->count() }} updates"></canvas>
+                </div>
+            @else
+                <p class="h-56 grid place-items-center text-sm text-slate-500">No approved 24K rates yet.</p>
+            @endif
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-semibold text-slate-800 mb-3">Sales vs Purchase Overview (₹)</h2>
-            <canvas id="salesPurchaseChart" height="140"></canvas>
+            @if($hasSalesPurchaseData)
+                <div class="relative h-56">
+                    <canvas id="salesPurchaseChart" role="img" aria-label="Total sales, purchases, old gold exchange and stock valuation in rupees"></canvas>
+                </div>
+            @else
+                <p class="h-56 grid place-items-center text-sm text-slate-500">No sales or purchases recorded yet.</p>
+            @endif
         </div>
     </div>
 
@@ -123,7 +139,7 @@
                 <h2 class="text-sm font-semibold text-slate-800">Recent Showroom Invoices</h2>
                 <a href="{{ route('pos.invoices') }}" class="text-xs text-amber-700 font-medium hover:underline">View All →</a>
             </div>
-            <div class="overflow-x-auto">
+            <div class="table-scroll">
                 <table class="w-full text-sm">
                     <thead class="text-xs text-slate-500 uppercase bg-slate-50">
                         <tr>
@@ -159,6 +175,14 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const inr = (value) => '₹' + Number(value).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const baseOptions = {
+        maintainAspectRatio: false,
+        animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (item) => inr(item.parsed.y) } } },
+        scales: { y: { ticks: { callback: inr } } },
+    };
+
     const rateCtx = document.getElementById('rateChart');
     if (rateCtx && window.Chart) {
         new window.Chart(rateCtx, {
@@ -174,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tension: 0.35
                 }]
             },
-            options: { plugins: { legend: { display: false } } }
+            options: baseOptions
         });
     }
 
@@ -186,12 +210,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: ['Total Sales', 'Total Purchases', 'Old Gold Exchange', 'Stock Valuation'],
                 datasets: [{
                     label: 'Value (₹)',
-                    data: [{{ $totalSales }}, {{ $totalPurchaseValue }}, {{ $oldGoldValue }}, {{ $stockValuation }}],
+                    data: @json($salesPurchaseValues),
                     backgroundColor: ['#059669', '#2563eb', '#d97706', '#0f172a'],
                     borderRadius: 6
                 }]
             },
-            options: { plugins: { legend: { display: false } } }
+            // Bar lengths must start at zero or small values look smaller than they are.
+            options: { ...baseOptions, scales: { y: { beginAtZero: true, ticks: { callback: inr } } } }
         });
     }
 });

@@ -56,7 +56,7 @@
                 <button type="submit" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs">Filter</button>
             </form>
         </div>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full text-sm">
                 <thead class="text-xs text-slate-500 uppercase bg-slate-50">
                     <tr>

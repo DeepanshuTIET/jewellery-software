@@ -7,7 +7,7 @@
     <!-- Pending & Recent Approvals -->
     <div class="bg-white rounded-xl border border-slate-200 p-5">
         <h2 class="text-base font-semibold text-slate-800 mb-3">Manager Approval Workflows (Discounts, Rates, Adjustments, Refunds)</h2>
-        <div class="overflow-x-auto">
+        <div class="table-scroll">
             <table class="w-full text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr><th class="px-3 py-2 text-left">Type</th><th class="px-3 py-2 text-left">Requested By</th><th class="px-3 py-2 text-left">Reason</th><th class="px-3 py-2 text-center">Status</th><th class="px-3 py-2 text-right">Action</th></tr>
