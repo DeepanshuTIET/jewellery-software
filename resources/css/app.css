@@ -4,7 +4,7 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     /* Default easing: fast start, soft landing. linear stays for constant motion only. */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --default-transition-timing-function: var(--ease-out);

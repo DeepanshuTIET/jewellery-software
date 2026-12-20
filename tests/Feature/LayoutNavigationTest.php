@@ -6,7 +6,9 @@ use App\Models\Invoice;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -80,6 +82,20 @@ class LayoutNavigationTest extends TestCase
                 $this->assertStringContainsString('table-scroll', $table->parentNode->getAttribute('class'), $routeName);
             }
         }
+    }
+
+    public function test_business_identity_is_read_once_per_page(): void
+    {
+        $settingsQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$settingsQueries): void {
+            if (str_contains($query->sql, '"settings"')) {
+                $settingsQueries++;
+            }
+        });
+
+        $this->get(route('inventory.index'))->assertOk()->assertSee('JewelERP');
+
+        $this->assertSame(1, $settingsQueries);
     }
 
     private function xpath(string $html): DOMXPath

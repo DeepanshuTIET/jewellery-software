@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,21 +25,16 @@ class AppServiceProvider extends ServiceProvider
         // @inr($amount, $decimals): rupees with Indian grouping, e.g. ₹12,34,567.
         Blade::directive('inr', fn (string $expression): string => "<?php echo e(\\App\\Services\\CurrencyFormatter::inr({$expression})); ?>");
 
-        View::composer('*', function ($view) {
-            $businessName = 'JewelERP';
-            $tagline = 'Jewellery Suite';
-
-            if (Schema::hasTable('settings')) {
-                try {
-                    $businessName = Setting::get('business_name', 'JewelERP') ?: 'JewelERP';
-                    $tagline = Setting::get('tagline', 'Jewellery Suite') ?: 'Jewellery Suite';
-                } catch (\Throwable) {
-                    // fallback
-                }
+        // Only the views that print the business identity; '*' also ran for every component and partial.
+        View::composer(['layouts.app', 'auth.login', 'crm.index', 'inventory.labels', 'pos.invoice'], function ($view) {
+            try {
+                $settings = Setting::whereIn('key', ['business_name', 'tagline'])->pluck('value', 'key');
+            } catch (\Throwable) {
+                $settings = collect(); // settings table not migrated yet
             }
 
-            $view->with('businessName', $businessName);
-            $view->with('businessTagline', $tagline);
+            $view->with('businessName', $settings->get('business_name') ?: 'JewelERP');
+            $view->with('businessTagline', $settings->get('tagline') ?: 'Jewellery Suite');
         });
     }
 }
