@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Domains\Shared\Authorization\Permissions;
+use App\Models\RolePermission;
 use App\Models\Setting;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class SettingsController extends Controller
 {
@@ -25,6 +28,7 @@ class SettingsController extends Controller
             'default_wastage_pct' => Setting::get('default_wastage_pct', '2.0'),
             'default_gst_rate' => Setting::get('default_gst_rate', '3.0'),
             'currency_symbol' => Setting::get('currency_symbol', '₹'),
+            Permissions::SETTING_KEY => Setting::get(Permissions::SETTING_KEY, '0'),
         ];
 
         return view('settings.index', compact('settings'));
@@ -47,7 +51,20 @@ class SettingsController extends Controller
             'default_wastage_pct' => 'nullable|numeric|min:0',
             'default_gst_rate' => 'nullable|numeric|min:0',
             'currency_symbol' => 'nullable|string|max:10',
+            Permissions::SETTING_KEY => 'nullable|boolean',
         ]);
+
+        $enforce = $request->boolean(Permissions::SETTING_KEY);
+        $wasEnforced = Permissions::enforced();
+
+        // Turning enforcement on as a role without full access would lock this user out of Settings.
+        if ($enforce && ! $wasEnforced && ! in_array('*', RolePermission::where('role', $request->user()->role)->first()?->permissions ?? [], true)) {
+            throw ValidationException::withMessages([
+                Permissions::SETTING_KEY => 'Only a role with full access (admin) can turn on role permissions; otherwise you would lose access to this page.',
+            ]);
+        }
+
+        $data[Permissions::SETTING_KEY] = $enforce ? '1' : '0';
 
         foreach ($data as $key => $value) {
             Setting::set($key, (string) ($value ?? ''));
@@ -55,7 +72,10 @@ class SettingsController extends Controller
 
         AuditService::log('Settings', 'update', "Updated showroom settings, Business Name: {$data['business_name']}");
 
+        if ($enforce !== $wasEnforced) {
+            AuditService::log('Settings', 'role_permissions', $enforce ? 'Turned on role permission enforcement' : 'Turned off role permission enforcement');
+        }
+
         return back()->with('success', 'Showroom settings & business profile updated successfully!');
     }
 }
-

@@ -53,6 +53,21 @@
                 </div>
             </div>
 
+            <fieldset class="border-t border-slate-100 pt-4">
+                <legend class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Access control</legend>
+                <input type="hidden" name="enforce_role_permissions" value="0">
+                <label for="settings-enforce-roles" class="flex items-start gap-2.5 text-slate-700">
+                    <input id="settings-enforce-roles" type="checkbox" name="enforce_role_permissions" value="1" @checked(old('enforce_role_permissions', $settings['enforce_role_permissions']) === '1') aria-describedby="settings-enforce-roles-hint" class="mt-0.5 rounded border-slate-300 text-amber-600">
+                    <span>
+                        <span class="font-semibold">Enforce role permissions</span>
+                        <span id="settings-enforce-roles-hint" class="block text-[11px] text-slate-500 mt-0.5">When on, each role only sees the modules listed for it under Approvals &amp; Audit, and deleting, cancelling or approving needs an admin or a role with approvals. When off, every role can do everything.</span>
+                    </span>
+                </label>
+                @error('enforce_role_permissions')
+                    <p class="mt-1 text-[11px] text-rose-600">{{ $message }}</p>
+                @enderror
+            </fieldset>
+
             <div class="pt-4 border-t border-slate-100 flex justify-end">
                 <button type="submit" class="btn bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2 rounded-lg text-xs">
                     Save Business Profile & Settings

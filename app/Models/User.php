@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Shared\Authorization\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -44,8 +45,28 @@ class User extends Authenticatable
         return $this->hasMany(Invoice::class, 'salesperson_id');
     }
 
+    /**
+     * True for every role while "Enforce role permissions" is off (upstream behaviour).
+     *
+     * @param  string|list<string>  $roles
+     */
     public function hasRole(string|array $roles): bool
     {
-        return true; // All roles have full administrative access across the entire system
+        if (! Permissions::enforced()) {
+            return true;
+        }
+
+        return $this->role === 'admin' || in_array($this->role, (array) $roles, true);
+    }
+
+    public function canUseModule(string $module): bool
+    {
+        return Permissions::allows($this, $module);
+    }
+
+    /** May delete, cancel or approve in the module. */
+    public function canManage(string $module): bool
+    {
+        return Permissions::allowsManage($this, $module);
     }
 }

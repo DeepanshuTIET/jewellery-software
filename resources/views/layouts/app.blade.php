@@ -10,36 +10,36 @@
     @stack('head')
 </head>
 @php
-    // [route name, active pattern(s), label, icon]
+    // [route name, active pattern(s), label, icon, permission module(s) or null for everyone]
     $navSections = [
         'Overview' => [
-            ['dashboard', 'dashboard', 'Dashboard & Analytics', 'chart'],
-            ['rates.index', 'rates.*', 'Metal Rates', 'coins'],
+            ['dashboard', 'dashboard', 'Dashboard & Analytics', 'chart', null],
+            ['rates.index', 'rates.*', 'Metal Rates', 'coins', 'rates'],
         ],
         'Billing & Exchange' => [
-            ['pos.index', 'pos.index', 'Jewellery POS', 'receipt'],
-            ['pos.invoices', ['pos.invoices', 'pos.invoice'], 'Invoices & Returns', 'return'],
-            ['old_gold.index', 'old_gold.*', 'Old Gold Exchange', 'scale'],
+            ['pos.index', 'pos.index', 'Jewellery POS', 'receipt', 'pos'],
+            ['pos.invoices', ['pos.invoices', 'pos.invoice'], 'Invoices & Returns', 'return', 'pos'],
+            ['old_gold.index', 'old_gold.*', 'Old Gold Exchange', 'scale', 'pos'],
         ],
         'Catalog & Vault' => [
-            ['products.index', 'products.*', 'Product Master', 'ring'],
-            ['inventory.index', 'inventory.index', 'Inventory & Stock', 'box'],
-            ['inventory.labels', 'inventory.labels', 'Barcode & Tags', 'tag'],
-            ['stones.hallmark', 'stones.hallmark', 'Diamonds & HUID', 'gem'],
+            ['products.index', 'products.*', 'Product Master', 'ring', 'inventory'],
+            ['inventory.index', 'inventory.index', 'Inventory & Stock', 'box', 'inventory'],
+            ['inventory.labels', 'inventory.labels', 'Barcode & Tags', 'tag', 'inventory'],
+            ['stones.hallmark', 'stones.hallmark', 'Diamonds & HUID', 'gem', 'inventory'],
         ],
         'Operations' => [
-            ['crm.index', 'crm.*', 'CRM, Loyalty & Ads', 'users'],
-            ['schemes.index', 'schemes.*', 'Gold Savings Schemes', 'bank'],
-            ['workshop.index', 'workshop.*', 'Karigar, Custom & Repair', 'tools'],
-            ['purchases.index', 'purchases.*', 'Suppliers & Purchases', 'truck'],
+            ['crm.index', 'crm.*', 'CRM, Loyalty & Ads', 'users', 'customers'],
+            ['schemes.index', 'schemes.*', 'Gold Savings Schemes', 'bank', 'schemes'],
+            ['workshop.index', 'workshop.*', 'Karigar, Custom & Repair', 'tools', ['manufacturing', 'custom_orders', 'repairs']],
+            ['purchases.index', 'purchases.*', 'Suppliers & Purchases', 'truck', 'purchases'],
         ],
         'Finance & Admin' => [
-            ['finance.index', 'finance.*', 'Accounts & Finance', 'book'],
-            ['admin.staff', 'admin.staff', 'Staff & Attendance', 'id-card'],
-            ['admin.branches', 'admin.branches', 'Multi-Branch', 'building'],
-            ['admin.security', 'admin.security', 'Approvals & Audit', 'shield'],
-            ['admin.reports', 'admin.reports', 'BI Reports', 'trend'],
-            ['settings.index', 'settings.*', 'Showroom Settings', 'sliders'],
+            ['finance.index', 'finance.*', 'Accounts & Finance', 'book', 'accounts'],
+            ['admin.staff', 'admin.staff', 'Staff & Attendance', 'id-card', 'staff'],
+            ['admin.branches', 'admin.branches', 'Multi-Branch', 'building', 'admin'],
+            ['admin.security', 'admin.security', 'Approvals & Audit', 'shield', 'approvals'],
+            ['admin.reports', 'admin.reports', 'BI Reports', 'trend', 'reports'],
+            ['settings.index', 'settings.*', 'Showroom Settings', 'sliders', 'admin'],
         ],
     ];
 @endphp
@@ -71,6 +71,11 @@
 
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm">
             @foreach($navSections as $section => $links)
+                @php
+                    // Hide links the user's role can't open (only differs while role permissions are enforced).
+                    $links = array_filter($links, fn ($link) => $link[4] === null || \Illuminate\Support\Facades\Gate::allows('module', (array) $link[4]));
+                @endphp
+                @continue($links === [])
                 <div>
                     <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ $section }}</div>
                     @foreach($links as [$routeName, $pattern, $label, $icon])
@@ -105,7 +110,9 @@
             <h1 class="flex-1 min-w-0 truncate text-base sm:text-lg font-semibold text-slate-800">@yield('header', 'Dashboard')</h1>
 
             <div class="flex items-center gap-2 sm:gap-4 text-xs">
-                <a href="{{ route('pos.index') }}" class="btn bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap">+ New bill</a>
+                @can('module', 'pos')
+                    <a href="{{ route('pos.index') }}" class="btn bg-amber-600 hover:bg-amber-700 text-white px-3 sm:px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap">+ New bill</a>
+                @endcan
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="text-slate-500 hover:text-slate-800 font-medium px-2 py-1">Logout</button>
@@ -121,13 +128,14 @@
                 ];
             @endphp
             {{-- Own row on phones, inline from md. --}}
-            <a href="{{ route('rates.index') }}" title="Today's approved rates"
-               class="order-last md:order-none basis-full md:basis-auto flex items-center justify-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-xs text-amber-900 font-medium whitespace-nowrap overflow-x-auto hover:bg-amber-100">
+            @php $canOpenRates = \Illuminate\Support\Facades\Gate::allows('module', 'rates'); @endphp
+            <{{ $canOpenRates ? 'a' : 'div' }} @if($canOpenRates) href="{{ route('rates.index') }}" @endif title="Today's approved rates"
+               class="order-last md:order-none basis-full md:basis-auto flex items-center justify-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-xs text-amber-900 font-medium whitespace-nowrap overflow-x-auto {{ $canOpenRates ? 'hover:bg-amber-100' : '' }}">
                 @foreach($tickerRates as $metal => $rate)
                     @unless($loop->first)<span class="text-amber-300" aria-hidden="true">|</span>@endunless
                     <span>{{ $metal }}: @if($rate > 0)@inr($rate, 0)/g @else Not set @endif</span>
                 @endforeach
-            </a>
+            </{{ $canOpenRates ? 'a' : 'div' }}>
         </header>
 
         <!-- Alerts -->

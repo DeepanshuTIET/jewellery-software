@@ -88,7 +88,7 @@ class LayoutNavigationTest extends TestCase
     {
         $settingsQueries = 0;
         DB::listen(function (QueryExecuted $query) use (&$settingsQueries): void {
-            if (str_contains($query->sql, '"settings"')) {
+            if (str_contains($query->sql, '"settings"') && in_array('business_name', $query->bindings, true)) {
                 $settingsQueries++;
             }
         });
