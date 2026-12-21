@@ -85,7 +85,7 @@ class MetalRateController extends Controller
         $notes = [];
 
         if ($result['pending'] !== []) {
-            $notes[] = 'Held for approval because they moved more than 10% from the approved rate: '.$this->rateList($result['pending']).'. Approve them below or on the approvals screen.';
+            $notes[] = 'Held for approval because they moved more than 10% from the approved rate: '.$this->rateList($result['pending']).'. You ran this sync, so another manager or admin has to approve them. If the move is real and nobody else can approve, reject them and enter the rate by hand.';
         }
 
         if ($result['silver_999'] === null) {

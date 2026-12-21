@@ -171,7 +171,9 @@ class LiveRateSyncTest extends TestCase
     public function test_a_user_cannot_approve_a_rate_held_by_their_own_manual_sync(): void
     {
         $this->fakeFeeds(domestic: $this->domesticGold(round($this->gold24 * 1.2, 2)));
-        $this->post(route('rates.sync'), ['city' => 'guwahati'])->assertSessionHasNoErrors();
+        $this->post(route('rates.sync'), ['city' => 'guwahati'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('info', fn (string $message): bool => str_contains($message, 'another manager or admin has to approve them'));
         $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
 
         try {

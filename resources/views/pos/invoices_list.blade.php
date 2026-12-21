@@ -66,11 +66,14 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-semibold text-slate-800 mb-3">Register Sales Return / Exchange</h2>
-            <form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm">
+            {{-- A return covers the whole bill, so picking an invoice fills in its total as the return value. --}}
+            <form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm"
+                x-data="{ fillReturnValue() { $refs.returnValue.value = $refs.returnInvoice.selectedOptions[0]?.dataset.total ?? '' } }"
+                x-init="if ($refs.returnValue.value === '') fillReturnValue()">
                 @csrf
-                <x-select id="return-invoice" label="Original invoice" name="invoice_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <x-select id="return-invoice" label="Original invoice" name="invoice_id" required x-ref="returnInvoice" x-on:change="fillReturnValue()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
                     @foreach($invoices->filter(fn ($invoice) => $invoice->isCancellable()) as $inv)
-                        <option value="{{ $inv->id }}" @selected(old('invoice_id') == $inv->id)>{{ $inv->invoice_no }} — @inr($inv->grand_total, 0)</option>
+                        <option value="{{ $inv->id }}" data-total="{{ $inv->grand_total }}" @selected(old('invoice_id') == $inv->id)>{{ $inv->invoice_no }} — @inr($inv->grand_total, 0)</option>
                     @endforeach
                 </x-select>
                 <div class="grid grid-cols-2 gap-2">
@@ -86,7 +89,7 @@
                     <x-input id="return-purity" label="Purity" name="tested_purity" value="22K" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <x-input id="return-value" label="Return value ₹" type="number" min="0" step="0.01" inputmode="decimal" name="return_value" required hint="A return covers the whole bill and restocks all its pieces." class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+                    <x-input id="return-value" label="Return value ₹" type="number" min="0" step="0.01" inputmode="decimal" name="return_value" required x-ref="returnValue" hint="A return covers the whole bill and restocks all its pieces." class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                     <x-input id="return-refund" label="Refund ₹" type="number" min="0" step="0.01" inputmode="decimal" name="refund_amount" required class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
                 </div>
                 <x-input id="return-reason" label="Reason" name="reason" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
