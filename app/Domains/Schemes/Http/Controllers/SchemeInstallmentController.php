@@ -14,6 +14,8 @@ class SchemeInstallmentController extends Controller
     {
         $paid = $collectSchemeInstallment->handle($installment, $request->validated('method'));
 
-        return back()->with('success', "Installment #{$paid->installment_no} collected.");
+        $method = SchemeInstallment::METHODS[$paid->method];
+
+        return back()->with('success', "Installment #{$paid->installment_no} collected by {$method}, receipt {$paid->receipt_no}.");
     }
 }

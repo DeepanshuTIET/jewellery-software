@@ -17,12 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class CollectSchemeInstallment
 {
-    public const DEFAULT_METHOD = 'upi';
-
     /**
      * @throws ValidationException
      */
-    public function handle(SchemeInstallment $installment, ?string $method): SchemeInstallment
+    public function handle(SchemeInstallment $installment, string $method): SchemeInstallment
     {
         return DB::transaction(function () use ($installment, $method): SchemeInstallment {
             $scheme = GoldScheme::query()->lockForUpdate()->findOrFail($installment->gold_scheme_id);
@@ -49,7 +47,7 @@ class CollectSchemeInstallment
 
             $locked->update([
                 'paid_date' => now(),
-                'method' => $method ?? self::DEFAULT_METHOD,
+                'method' => $method,
                 'receipt_no' => 'SCH-RCP-'.strtoupper(Str::random(8)),
                 'status' => 'paid',
             ]);

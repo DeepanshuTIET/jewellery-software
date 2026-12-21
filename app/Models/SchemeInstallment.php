@@ -7,8 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SchemeInstallment extends Model
 {
-    /** @var list<string> How an installment can be collected. */
-    public const METHODS = ['cash', 'upi', 'card', 'bank_transfer', 'cheque'];
+    /** @var array<string, string> How an installment can be collected => label. */
+    public const METHODS = [
+        'cash' => 'Cash',
+        'upi' => 'UPI',
+        'card' => 'Card',
+        'bank_transfer' => 'Bank transfer',
+        'cheque' => 'Cheque',
+    ];
 
     protected $guarded = ['id'];
 

@@ -14,14 +14,14 @@ class PayInstallmentRequest extends FormRequest
     }
 
     /**
-     * method is optional; the collect button posts none and the action records UPI, as before.
+     * The collect form always sends the method the customer paid by, so a receipt never guesses it.
      *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'method' => ['nullable', Rule::in(SchemeInstallment::METHODS)],
+            'method' => ['required', Rule::in(array_keys(SchemeInstallment::METHODS))],
         ];
     }
 }

@@ -43,18 +43,28 @@
                         @endcan
                     </div>
                 </div>
+                {{-- Installments are collected in order, so only the first unpaid one offers Collect. --}}
+                @php($nextDue = $scheme->installments->firstWhere('status', '!=', 'paid'))
+                @php($methods = \App\Models\SchemeInstallment::METHODS)
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
                     @foreach($scheme->installments as $inst)
                         <div class="border rounded-lg p-2 text-center text-xs {{ $inst->status === 'paid' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200' }}">
                             <div class="font-semibold">Inst #{{ $inst->installment_no }}</div>
                             <div class="text-[11px] text-slate-500">{{ $inst->due_date->format('M Y') }}</div>
                             @if($inst->status === 'paid')
-                                <div class="text-[11px] text-emerald-700 font-bold mt-1">✓ Paid</div>
+                                <div class="text-[11px] text-emerald-700 font-bold mt-1">✓ Paid @isset($methods[$inst->method])· {{ $methods[$inst->method] }}@endisset</div>
                             @elseif($scheme->status !== 'active')
                                 <div class="mt-1"><x-status-badge :status="$scheme->status" /></div>
+                            @elseif($inst->isNot($nextDue))
+                                <div class="text-[11px] text-slate-400 mt-1">Pending</div>
                             @else
-                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1" data-confirm="Record @inr($inst->amount, 0) collected for this installment?">
+                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1 space-y-1" data-confirm="Record @inr($inst->amount, 0) collected for installment #{{ $inst->installment_no }}?">
                                     @csrf
+                                    <select name="method" aria-label="Payment method for installment #{{ $inst->installment_no }}" class="w-full border border-slate-300 rounded px-1 py-0.5 text-[10px]">
+                                        @foreach($methods as $value => $label)
+                                            <option value="{{ $value }}" @selected($value === 'upi')>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
                                     <button type="submit" class="btn bg-amber-600 hover:bg-amber-700 text-white px-2 py-0.5 rounded text-[10px] font-semibold">Collect @inr($inst->amount, 0)</button>
                                 </form>
                             @endif
