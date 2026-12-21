@@ -35,10 +35,11 @@ class ReportsTest extends TestCase
         $this->assertEquals($before + 2500, $this->reports()->viewData('monthlySales'));
     }
 
-    public function test_sales_figures_exclude_cancelled_invoices_and_estimates(): void
+    public function test_sales_figures_exclude_cancelled_and_returned_invoices_and_estimates(): void
     {
         $before = $this->reports();
         $this->invoice(['status' => 'cancelled', 'grand_total' => 70000], '9K');
+        $this->invoice(['status' => 'returned', 'grand_total' => 75000], '9K');
         $this->invoice(['status' => 'estimate', 'invoice_type' => 'estimate', 'grand_total' => 80000], '9K');
 
         $after = $this->reports();

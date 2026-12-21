@@ -5,7 +5,8 @@ namespace App\Domains\Admin\Support;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**
- * Which invoices count as sales in reports: not cancelled and not estimates (an estimate sells nothing).
+ * Which invoices count as sales in reports: not cancelled, not returned (the customer was refunded and the
+ * pieces are back in stock) and not estimates (an estimate sells nothing).
  */
 class CountedSales
 {
@@ -21,7 +22,7 @@ class CountedSales
     public static function apply(Builder $query, string $table = 'invoices'): Builder
     {
         return $query
-            ->whereNotIn("{$table}.status", ['cancelled', 'estimate'])
+            ->whereNotIn("{$table}.status", ['cancelled', 'returned', 'estimate'])
             ->where("{$table}.invoice_type", '!=', 'estimate');
     }
 }

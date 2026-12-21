@@ -105,13 +105,14 @@ class DashboardTest extends TestCase
         );
     }
 
-    public function test_sales_figures_leave_out_estimates_and_cancelled_invoices(): void
+    public function test_sales_figures_leave_out_estimates_and_cancelled_or_returned_invoices(): void
     {
         $before = $this->salesFigures();
 
         $this->uncountedInvoice('EST-DASH-1', ['invoice_type' => 'estimate', 'status' => 'estimate']);
         $this->uncountedInvoice('EST-DASH-2', ['invoice_type' => 'estimate', 'status' => 'paid']);
         $this->uncountedInvoice('CAN-DASH-1', ['status' => 'cancelled']);
+        $this->uncountedInvoice('RET-DASH-1', ['status' => 'returned']);
 
         $this->assertEquals($before, $this->salesFigures());
     }
