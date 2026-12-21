@@ -24,7 +24,7 @@ class MetalRateController extends Controller
 {
     public function index(Request $request): View
     {
-        $rates = MetalRate::with(['branch', 'creator', 'approver'])->latest('effective_at')->paginate(25);
+        $rates = MetalRate::with(['branch', 'creator', 'approver'])->withCount('derivedRates')->latest('effective_at')->paginate(25);
         $branches = Branch::where('is_active', true)->get();
         $diamondConfigs = DiamondRateConfig::all();
 

@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Deletes a rate entry, unless it is the only approved rate in effect for its metal and purity (for its
- * branch, or globally): billing, valuation and the header would fall back to zero. A pending request
- * about the deleted rate is closed as rejected so it doesn't wait forever on the approvals screen.
+ * Deletes a rate entry together with the purities derived from it, unless one of them is the only approved
+ * rate in effect for its metal and purity (for its branch, or globally): billing, valuation and the header
+ * would fall back to zero. A pending request about the deleted rate is closed as rejected so it doesn't
+ * wait forever on the approvals screen.
  */
 class DeleteMetalRate
 {
@@ -26,12 +27,20 @@ class DeleteMetalRate
     {
         return DB::transaction(function () use ($rate, $user): string {
             $rate = MetalRate::query()->lockForUpdate()->findOrFail($rate->id);
+            $derivedRates = $rate->derivedRates()->lockForUpdate()->get();
             $info = "{$rate->metal_type} {$rate->purity} @ ₹{$rate->rate_per_gram}";
 
-            if ($rate->status === 'approved' && $rate->effective_at->lte(now()) && ! $this->hasOtherRateInEffect($rate)) {
-                $scope = $rate->branch_id ? 'for this branch' : 'for all branches';
+            foreach ([$rate, ...$derivedRates] as $entry) {
+                if ($entry->status === 'approved' && $entry->effective_at->lte(now()) && ! $this->hasOtherRateInEffect($entry)) {
+                    $scope = $entry->branch_id ? 'for this branch' : 'for all branches';
+                    $derivedNote = $entry->is($rate) ? '' : " derived from this {$rate->purity} entry";
 
-                DeleteGuard::refuse("Can't delete the {$rate->metal_type} {$rate->purity} rate: it is the only approved rate in effect {$scope}, so prices would fall to zero. Publish a new rate first, then delete this one.");
+                    DeleteGuard::refuse("Can't delete the {$entry->metal_type} {$entry->purity} rate{$derivedNote}: it is the only approved rate in effect {$scope}, so prices would fall to zero. Publish a new rate first, then delete this one.");
+                }
+            }
+
+            if ($derivedRates->isNotEmpty()) {
+                $info .= " and its {$derivedRates->count()} derived purities";
             }
 
             ApprovalRequest::query()
@@ -48,6 +57,7 @@ class DeleteMetalRate
                 ]));
 
             $id = $rate->id;
+            $rate->derivedRates()->delete();
             $rate->delete();
 
             AuditService::log('MetalRates', 'delete', "Deleted rate {$info} (#{$id})");

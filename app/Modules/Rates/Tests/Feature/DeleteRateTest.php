@@ -9,6 +9,7 @@ use App\Modules\Core\Models\User;
 use App\Modules\Rates\Models\MetalRate;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DeleteRateTest extends TestCase
@@ -102,6 +103,66 @@ class DeleteRateTest extends TestCase
         $this->assertSame('rejected', $request->status);
         $this->assertSame('Rate entry deleted before a decision.', $request->decision_notes);
         $this->assertNotNull($request->decided_at);
+    }
+
+    public function test_deleting_a_24k_rate_also_deletes_the_purities_derived_from_it(): void
+    {
+        $this->rate('Gold', '9K', 2900, now()->subDay());
+        $seeded22K = MetalRate::latestRate('Gold', '22K');
+        $base = $this->publishWithDerivedPurities(8000);
+
+        $this->delete(route('rates.destroy', $base))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Rate entry for Gold 24K @ ₹8000 and its 5 derived purities deleted.');
+
+        $this->assertModelMissing($base);
+        $this->assertSame(0, MetalRate::where('derived_from_id', $base->id)->count());
+        $this->assertEqualsWithDelta($seeded22K, MetalRate::latestRate('Gold', '22K'), 0.001);
+        $this->assertEqualsWithDelta(2900, MetalRate::latestRate('Gold', '9K'), 0.001);
+    }
+
+    public function test_a_24k_rate_is_kept_when_a_purity_derived_from_it_has_no_other_rate(): void
+    {
+        $base = $this->publishWithDerivedPurities(8000);
+
+        $this->from(route('rates.index'))
+            ->delete(route('rates.destroy', $base))
+            ->assertSessionHasErrors(['delete' => "Can't delete the Gold 9K rate derived from this 24K entry: it is the only approved rate in effect for all branches, so prices would fall to zero. Publish a new rate first, then delete this one."]);
+
+        $this->assertModelExists($base);
+        $this->assertSame(5, MetalRate::where('derived_from_id', $base->id)->count());
+    }
+
+    public function test_the_migration_links_derived_purities_published_before_it(): void
+    {
+        $migration = require __DIR__.'/../../database/migrations/2026_12_21_120355_link_derived_metal_rates_to_their_24k_rate.php';
+        $migration->down();
+
+        $effectiveAt = now()->subHour()->startOfSecond();
+        $row = fn (string $purity, float $rate, ?string $notes) => DB::table('metal_rates')->insertGetId([
+            'metal_type' => 'Gold', 'purity' => $purity, 'rate_per_gram' => $rate, 'effective_at' => $effectiveAt,
+            'status' => 'approved', 'created_by' => $this->admin->id, 'approved_by' => $this->admin->id,
+            'notes' => $notes, 'created_at' => $effectiveAt, 'updated_at' => $effectiveAt,
+        ]);
+        $baseId = $row('24K', 8000, null);
+        $derivedId = $row('22K', 7333.6, 'Auto-calculated from 24K rate');
+        $typedId = $row('18K', 6000, null);
+
+        $migration->up();
+
+        $this->assertSame($baseId, MetalRate::findOrFail($derivedId)->derived_from_id);
+        $this->assertNull(MetalRate::findOrFail($typedId)->derived_from_id);
+        $this->assertSame(0, MetalRate::whereNotNull('derived_from_id')->whereKeyNot($derivedId)->count());
+    }
+
+    private function publishWithDerivedPurities(float $rate): MetalRate
+    {
+        $this->post(route('rates.store'), [
+            'metal_type' => 'Gold', 'purity' => '24K', 'rate_per_gram' => $rate,
+            'effective_at' => now()->subMinute()->format('Y-m-d\\TH:i'), 'auto_calculate_purities' => '1',
+        ])->assertSessionHasNoErrors();
+
+        return MetalRate::where('purity', '24K')->latest('id')->firstOrFail();
     }
 
     private function rate(string $metal, string $purity, float $rate, mixed $effectiveAt = null, string $status = 'approved', ?int $branchId = null): MetalRate

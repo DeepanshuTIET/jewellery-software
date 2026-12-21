@@ -5,6 +5,7 @@ namespace App\Modules\Rates\Models;
 use App\Modules\Core\Models\Branch;
 use App\Modules\Core\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MetalRate extends Model
 {
@@ -37,6 +38,12 @@ class MetalRate extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /** Purities auto-calculated from this 24K rate when it was published. */
+    public function derivedRates(): HasMany
+    {
+        return $this->hasMany(self::class, 'derived_from_id');
     }
 
     /**

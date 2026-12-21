@@ -49,6 +49,7 @@ class PublishMetalRate
             if ($data['metal_type'] === 'Gold' && $data['purity'] === '24K' && filter_var($data['auto_calculate_purities'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
                 foreach (MetalPurities::DERIVED_FROM_GOLD_24K as $purity) {
                     $derivedIds[] = MetalRate::create($attributes + [
+                        'derived_from_id' => $rate->id,
                         'metal_type' => 'Gold',
                         'purity' => $purity,
                         'rate_per_gram' => JewelleryPriceCalculator::deriveRateFrom24K($ratePerGram, $purity),
