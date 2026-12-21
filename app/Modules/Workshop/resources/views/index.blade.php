@@ -28,7 +28,7 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <x-input scope="workshop.mfg.store" id="mfg-expected-weight" label="Expected wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="expected_weight" class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="workshop.mfg.store" id="mfg-labour" label="Labour ₹" type="number" min="0" step="1" inputmode="decimal" name="labour_charge" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="workshop.mfg.store" id="mfg-labour" label="Labour ₹" type="number" min="0" step="0.01" inputmode="decimal" name="labour_charge" class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input scope="workshop.mfg.store" id="mfg-expected" label="Expected date" type="date" name="expected_date" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Issue Metal & Start Job</button>
@@ -54,9 +54,9 @@
                     <x-input scope="workshop.custom.store" id="custom-weight" label="Est. wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="estimated_weight" required class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <x-input scope="workshop.custom.store" id="custom-rate" label="Locked rate ₹/g" type="number" min="0" step="1" inputmode="decimal" name="locked_rate" value="{{ $rate22k }}" class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="workshop.custom.store" id="custom-amount" label="Est. amount ₹" type="number" min="0" step="1" inputmode="decimal" name="estimated_amount" required class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="workshop.custom.store" id="custom-advance" label="Advance ₹" type="number" min="0" step="1" inputmode="decimal" name="advance_paid" value="0" hint="Up to the estimated amount" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="workshop.custom.store" id="custom-rate" label="Locked rate ₹/g" type="number" min="0" step="0.01" inputmode="decimal" name="locked_rate" value="{{ $rate22k }}" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="workshop.custom.store" id="custom-amount" label="Est. amount ₹" type="number" min="0" step="0.01" inputmode="decimal" name="estimated_amount" required class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="workshop.custom.store" id="custom-advance" label="Advance ₹" type="number" min="0" step="0.01" inputmode="decimal" name="advance_paid" value="0" hint="Up to the estimated amount" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold">Create Custom Order</button>
             </form>
@@ -77,7 +77,7 @@
                 <x-input scope="workshop.repair.store" id="repair-description" label="Item & repair description" type="text" name="item_description" required placeholder="e.g. Gold chain, broken clasp" class="border border-slate-300 rounded-lg px-3 py-2" />
                 <div class="grid grid-cols-3 gap-2">
                     <x-input scope="workshop.repair.store" id="repair-weight" label="Recv. wt (g)" type="number" min="0" step="0.001" inputmode="decimal" name="receiving_weight" required class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="workshop.repair.store" id="repair-charges" label="Charges ₹" type="number" min="0" step="1" inputmode="decimal" name="repair_charges" required class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="workshop.repair.store" id="repair-charges" label="Charges ₹" type="number" min="0" step="0.01" inputmode="decimal" name="repair_charges" required class="border border-slate-300 rounded-lg px-2 py-2" />
                     <x-input scope="workshop.repair.store" id="repair-delivery" label="Delivery date" type="date" name="expected_delivery" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <x-select scope="workshop.repair.store" id="repair-artisan" label="Artisan" name="artisan_id" class="border border-slate-300 rounded-lg px-3 py-2">

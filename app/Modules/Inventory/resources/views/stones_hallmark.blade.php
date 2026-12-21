@@ -29,8 +29,8 @@
                     <x-input id="stone-certificate" label="Certificate no." name="certificate_no" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <x-input id="stone-cost" label="Cost ₹" type="number" min="0" step="1" inputmode="decimal" name="cost_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
-                    <x-input id="stone-price" label="Selling price ₹" type="number" min="0" step="1" inputmode="decimal" name="selling_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-cost" label="Cost ₹" type="number" min="0" step="0.01" inputmode="decimal" name="cost_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="stone-price" label="Selling price ₹" type="number" min="0" step="0.01" inputmode="decimal" name="selling_price" required class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <button type="submit" class="btn w-full bg-slate-900 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold">Add Stone to Vault</button>
             </form>
@@ -104,7 +104,7 @@
                             <option value="{{ $purity }}" @selected(old('purity_verified') === $purity)>{{ $purity }}</option>
                         @endforeach
                     </x-select>
-                    <x-input id="hallmark-charges" label="Charges ₹" type="number" min="0" step="1" inputmode="decimal" name="charges" value="45" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+                    <x-input id="hallmark-charges" label="Charges ₹" type="number" min="0" step="0.01" inputmode="decimal" name="charges" value="45" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <x-select id="hallmark-status" label="Status" name="status" class="w-full border border-slate-300 rounded-lg px-3 py-2">
                     <option value="verified">Verified & HUID Linked</option>

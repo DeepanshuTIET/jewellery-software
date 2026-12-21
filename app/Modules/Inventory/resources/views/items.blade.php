@@ -44,9 +44,9 @@
                     <x-input scope="inventory.store" id="item-huid" label="HUID" name="huid" placeholder="6 characters" class="border border-slate-300 rounded-lg px-2.5 py-2" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <x-input scope="inventory.store" id="item-cost" label="Cost ₹" type="number" min="0" step="1" inputmode="decimal" name="purchase_cost" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="inventory.store" id="item-stone-charge" label="Stone ₹" type="number" min="0" step="1" inputmode="decimal" name="stone_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
-                    <x-input scope="inventory.store" id="item-diamond-charge" label="Diamond ₹" type="number" min="0" step="1" inputmode="decimal" name="diamond_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="inventory.store" id="item-cost" label="Cost ₹" type="number" min="0" step="0.01" inputmode="decimal" name="purchase_cost" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="inventory.store" id="item-stone-charge" label="Stone ₹" type="number" min="0" step="0.01" inputmode="decimal" name="stone_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
+                    <x-input scope="inventory.store" id="item-diamond-charge" label="Diamond ₹" type="number" min="0" step="0.01" inputmode="decimal" name="diamond_charge" value="0" class="border border-slate-300 rounded-lg px-2 py-2" />
                 </div>
                 <button type="submit" class="btn w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 rounded-lg">Register piece & generate barcode</button>
             </form>

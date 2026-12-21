@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Core\Models\User;
 use App\Modules\Crm\Models\Customer;
+use App\Modules\Rates\Models\MetalRate;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -56,6 +57,35 @@ class FormAccessibilityTest extends TestCase
             foreach ($controls as $control) {
                 if (! $this->isLabelled($control, $xpath)) {
                     $problems[] = "$url: unlabelled <{$control->tagName} name=\"{$control->getAttribute('name')}\">";
+                }
+            }
+        }
+
+        $this->assertSame([], $problems);
+    }
+
+    /**
+     * The browser refuses to submit a number field whose value is off its step, so a
+     * prefilled rate with paise (derived purities always have them) must fit the step.
+     */
+    public function test_prefilled_number_fields_fit_their_step(): void
+    {
+        $admin = User::where('email', 'admin@jewelerp.in')->firstOrFail();
+        MetalRate::create([
+            'metal_type' => 'Gold', 'purity' => '22K', 'rate_per_gram' => 7333.6, 'effective_at' => now(),
+            'status' => 'approved', 'created_by' => $admin->id, 'approved_by' => $admin->id,
+        ]);
+
+        $problems = [];
+        foreach ($this->pages() as $url) {
+            $xpath = $this->parse($this->get($url)->assertOk()->getContent());
+
+            foreach ($xpath->query('//input[@type="number"][@value != ""]') as $input) {
+                $step = $input->getAttribute('step') ?: '1';
+                $value = (float) $input->getAttribute('value');
+                $base = (float) ($input->getAttribute('min') ?: 0);
+                if ($step !== 'any' && abs(fmod(round(($value - $base) / (float) $step, 6), 1)) > 0) {
+                    $problems[] = "$url: <input name=\"{$input->getAttribute('name')}\" value=\"$value\" step=\"$step\">";
                 }
             }
         }

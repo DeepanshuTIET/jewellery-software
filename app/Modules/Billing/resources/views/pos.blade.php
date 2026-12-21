@@ -101,19 +101,19 @@
                             </div>
                             <div>
                                 <label :for="'stone-charge-' + row.uid" class="text-slate-600">Stone ₹</label>
-                                <input :id="'stone-charge-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="1" inputmode="decimal" x-model.number="row.stone_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
+                                <input :id="'stone-charge-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="0.01" inputmode="decimal" x-model.number="row.stone_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
                             </div>
                             <div>
                                 <label :for="'diamond-' + row.uid" class="text-slate-600">Diamond ₹</label>
-                                <input :id="'diamond-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="1" inputmode="decimal" x-model.number="row.diamond_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
+                                <input :id="'diamond-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="0.01" inputmode="decimal" x-model.number="row.diamond_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
                             </div>
                             <div>
                                 <label :for="'hallmark-' + row.uid" class="text-slate-600">Hallmark ₹</label>
-                                <input :id="'hallmark-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="1" inputmode="decimal" x-model.number="row.hallmark_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
+                                <input :id="'hallmark-' + row.uid" :readonly="row.inventory_item_id !== null" type="number" min="0" step="0.01" inputmode="decimal" x-model.number="row.hallmark_charge" class="w-full border border-slate-300 rounded px-2 py-1 bg-white read-only:bg-slate-100 read-only:text-slate-600">
                             </div>
                             <div>
                                 <label :for="'discount-' + row.uid" class="text-slate-600">Discount ₹</label>
-                                <input :id="'discount-' + row.uid" type="number" min="0" step="1" inputmode="decimal" x-model.number="row.discount" class="w-full border border-slate-300 rounded px-2 py-1 bg-white">
+                                <input :id="'discount-' + row.uid" type="number" min="0" step="0.01" inputmode="decimal" x-model.number="row.discount" class="w-full border border-slate-300 rounded px-2 py-1 bg-white">
                             </div>
                             <div class="flex flex-col justify-end">
                                 <div class="text-[11px] text-slate-600">Line total (incl. GST)</div>
@@ -184,7 +184,7 @@
                     </div>
                     <div>
                         <label for="pos-discount" class="block text-xs font-medium text-slate-600 mb-1">Invoice discount (₹)</label>
-                        <input id="pos-discount" type="number" min="0" step="1" inputmode="decimal" name="discount_amount" x-model.number="discountAmount" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm">
+                        <input id="pos-discount" type="number" min="0" step="0.01" inputmode="decimal" name="discount_amount" x-model.number="discountAmount" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm">
                     </div>
                 </div>
 
@@ -205,11 +205,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label for="pos-advance" class="block text-[11px] font-medium text-slate-600 mb-1">Advance ₹</label>
-                        <input id="pos-advance" type="number" min="0" step="1" inputmode="decimal" name="advance_adjusted" x-model.number="advanceAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                        <input id="pos-advance" type="number" min="0" step="0.01" inputmode="decimal" name="advance_adjusted" x-model.number="advanceAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
                     </div>
                     <div>
                         <label for="pos-scheme" class="block text-[11px] font-medium text-slate-600 mb-1">Scheme ₹</label>
-                        <input id="pos-scheme" type="number" min="0" step="1" inputmode="decimal" name="scheme_adjusted" x-model.number="schemeAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                        <input id="pos-scheme" type="number" min="0" step="0.01" inputmode="decimal" name="scheme_adjusted" x-model.number="schemeAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
                     </div>
                 </div>
 
