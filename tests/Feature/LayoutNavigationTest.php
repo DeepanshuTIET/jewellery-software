@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Invoice;
-use App\Models\User;
+use App\Modules\Billing\Models\Invoice;
+use App\Modules\Core\Models\User;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Database\Events\QueryExecuted;

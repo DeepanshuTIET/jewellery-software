@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Branch;
-use App\Models\Product;
-use App\Models\User;
+use App\Modules\Core\Models\Branch;
+use App\Modules\Core\Models\User;
+use App\Modules\Inventory\Models\Product;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;

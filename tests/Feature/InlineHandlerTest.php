@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Customer;
-use App\Models\Supplier;
-use App\Models\User;
+use App\Modules\Core\Models\User;
+use App\Modules\Crm\Models\Customer;
+use App\Modules\Purchases\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
@@ -30,7 +30,7 @@ class InlineHandlerTest extends TestCase
     {
         $offenders = [];
 
-        foreach (Finder::create()->files()->in(resource_path('views'))->name('*.blade.php') as $file) {
+        foreach (Finder::create()->files()->in(app_path('Modules'))->name('*.blade.php') as $file) {
             if (preg_match_all('/\son[a-z]+\s*=\s*["\']/i', $file->getContents(), $matches)) {
                 $offenders[] = $file->getRelativePathname().': '.implode(', ', array_map('trim', $matches[0]));
             }

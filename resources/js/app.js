@@ -1,7 +1,7 @@
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
-import jewelleryPos, { inr } from './pos.js';
-import { calculateOldGold } from './price-calculator.js';
+import jewelleryPos, { inr } from '../../app/Modules/Billing/resources/js/pos.js';
+import { calculateOldGold } from '../../app/Modules/Billing/resources/js/price-calculator.js';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
