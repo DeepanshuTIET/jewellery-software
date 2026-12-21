@@ -8,6 +8,7 @@ use App\Models\ApprovalRequest;
 use App\Models\Invoice;
 use App\Models\MetalRate;
 use App\Models\OldGoldPurchase;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
@@ -110,7 +111,7 @@ class OldGoldPurchaseTest extends TestCase
         $this->assertNull($record->approved_by);
         $this->assertDatabaseHas('approval_requests', [
             'type' => 'old_gold_purchase',
-            'subject_type' => OldGoldPurchase::class,
+            'subject_type' => Relation::getMorphAlias(OldGoldPurchase::class),
             'subject_id' => $record->id,
             'requested_by' => $cashier->id,
             'status' => 'pending',
@@ -198,7 +199,7 @@ class OldGoldPurchaseTest extends TestCase
         $this->actingAs($this->user())->delete(route('old_gold.destroy', $record))->assertSessionHasNoErrors();
 
         $this->assertModelMissing($record);
-        $this->assertDatabaseHas('approval_requests', ['subject_type' => OldGoldPurchase::class, 'subject_id' => $record->id, 'status' => 'rejected']);
+        $this->assertDatabaseHas('approval_requests', ['subject_type' => Relation::getMorphAlias(OldGoldPurchase::class), 'subject_id' => $record->id, 'status' => 'rejected']);
     }
 
     public function test_approved_unused_receipt_cannot_be_deleted(): void

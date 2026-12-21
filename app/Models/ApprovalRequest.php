@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class ApprovalRequest extends Model
 {
@@ -27,6 +28,12 @@ class ApprovalRequest extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /** The record the request is about (a rate, sales return or old-gold receipt), stored by its morph alias. */
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function isPending(): bool

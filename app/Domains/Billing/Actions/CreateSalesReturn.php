@@ -9,6 +9,7 @@ use App\Models\SalesReturn;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\CurrencyFormatter;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -58,7 +59,7 @@ class CreateSalesReturn
             ApprovalRequest::create([
                 'branch_id' => $invoice->branch_id,
                 'type' => 'refund',
-                'subject_type' => SalesReturn::class,
+                'subject_type' => Relation::getMorphAlias(SalesReturn::class),
                 'subject_id' => $return->id,
                 'requested_by' => $user->id,
                 'status' => 'pending',

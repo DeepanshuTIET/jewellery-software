@@ -63,8 +63,8 @@ class PublishRateTest extends TestCase
         $this->assertCount(6, $pending);
         $this->assertEqualsWithDelta($current, MetalRate::latestRate('Gold', '24K'), 0.001, 'Pending rates must not take effect.');
 
-        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
-        $this->assertSame(MetalRate::class, $request->subject_type);
+        $request = ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->sole();
+        $this->assertSame('metal_rate', $request->subject_type);
         $this->assertSame($pending->first()->id, $request->subject_id);
         $this->assertSame('pending', $request->status);
         $this->assertSame($pending->skip(1)->pluck('id')->all(), $request->payload['linked_rate_ids']);

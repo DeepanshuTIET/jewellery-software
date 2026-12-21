@@ -8,6 +8,7 @@ use App\Models\MetalRate;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\JewelleryPriceCalculator;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -60,7 +61,7 @@ class PublishMetalRate
                 ApprovalRequest::create([
                     'branch_id' => $user->branch_id,
                     'type' => 'rate_change',
-                    'subject_type' => MetalRate::class,
+                    'subject_type' => Relation::getMorphAlias(MetalRate::class),
                     'subject_id' => $rate->id,
                     'requested_by' => $user->id,
                     'reason' => "Rate update request: {$data['metal_type']} {$data['purity']} @ ₹{$ratePerGram}/g",

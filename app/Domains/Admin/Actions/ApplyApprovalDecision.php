@@ -12,6 +12,7 @@ use App\Models\OldGoldPurchase;
 use App\Models\SalesReturn;
 use App\Models\User;
 use App\Services\AuditService;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -59,7 +60,7 @@ class ApplyApprovalDecision
                 ]);
             }
 
-            $deciderClass = self::DECIDERS[$approval->subject_type ?? ''] ?? null;
+            $deciderClass = self::DECIDERS[Relation::getMorphedModel($approval->subject_type ?? '') ?? ''] ?? null;
             $decider = $deciderClass !== null ? app($deciderClass) : null;
 
             $decider?->decide($approval, $approved, $decidedBy);

@@ -25,7 +25,7 @@ class ApproveMetalRate
         DB::transaction(function () use ($rate, $approver): void {
             $request = ApprovalRequest::query()
                 ->lockForUpdate()
-                ->where('subject_type', MetalRate::class)
+                ->whereMorphedTo('subject', MetalRate::class)
                 ->where('subject_id', $rate->id)
                 ->where('status', 'pending')
                 ->latest('id')

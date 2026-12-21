@@ -32,7 +32,7 @@ class DeleteOldGoldPurchase
                 });
             }
 
-            ApprovalRequest::where('subject_type', OldGoldPurchase::class)
+            ApprovalRequest::whereMorphedTo('subject', OldGoldPurchase::class)
                 ->where('subject_id', $record->id)
                 ->where('status', 'pending')
                 ->update([

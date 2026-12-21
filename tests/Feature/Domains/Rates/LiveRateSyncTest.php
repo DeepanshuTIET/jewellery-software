@@ -52,7 +52,7 @@ class LiveRateSyncTest extends TestCase
         $this->assertEqualsWithDelta(round(($this->gold24 + 50) * 0.5833, 2), MetalRate::latestRate('Gold', '14K'), 0.001);
         $this->assertEqualsWithDelta($this->silver + 1, MetalRate::latestRate('Silver', '999'), 0.001);
         $this->assertSame($this->admin->id, MetalRate::latest('id')->first()->created_by);
-        $this->assertSame(0, ApprovalRequest::where('subject_type', MetalRate::class)->count());
+        $this->assertSame(0, ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->count());
         $this->assertTrue(ActivityLog::where('action', 'sync_api')->exists());
         Http::assertSent(fn ($request) => str_contains($request->url(), 'gold-rate-today-in-mumbai'));
     }
@@ -73,7 +73,7 @@ class LiveRateSyncTest extends TestCase
         $pending = MetalRate::where('status', 'pending')->orderBy('id')->get();
         $this->assertSame(['24K', '22K', '18K', '20K', '14K', '9K'], $pending->pluck('purity')->all());
 
-        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+        $request = ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->sole();
         $this->assertSame($pending->first()->id, $request->subject_id);
         $this->assertSame($pending->skip(1)->pluck('id')->values()->all(), $request->payload['linked_rate_ids']);
         $this->assertSame($this->admin->id, $request->requested_by);
@@ -150,7 +150,7 @@ class LiveRateSyncTest extends TestCase
         $result = app(SyncLiveRates::class)->handle('guwahati');
 
         $this->assertArrayHasKey('Gold 24K', $result['pending']);
-        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+        $request = ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->sole();
         $this->assertSame($this->admin->id, $request->requested_by);
         $this->assertNull(MetalRate::find($request->subject_id)->created_by);
     }
@@ -159,7 +159,7 @@ class LiveRateSyncTest extends TestCase
     {
         $this->fakeFeeds(domestic: $this->domesticGold(round($this->gold24 * 0.8, 2)));
         app(SyncLiveRates::class)->handle('guwahati');
-        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+        $request = ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->sole();
 
         app(ApplyApprovalDecision::class)->handle($request, true, null, $this->admin);
 
@@ -174,7 +174,7 @@ class LiveRateSyncTest extends TestCase
         $this->post(route('rates.sync'), ['city' => 'guwahati'])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('info', fn (string $message): bool => str_contains($message, 'another manager or admin has to approve them'));
-        $request = ApprovalRequest::where('subject_type', MetalRate::class)->sole();
+        $request = ApprovalRequest::whereMorphedTo('subject', MetalRate::class)->sole();
 
         try {
             app(ApplyApprovalDecision::class)->handle($request, true, null, $this->admin);

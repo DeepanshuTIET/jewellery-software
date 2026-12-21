@@ -10,6 +10,7 @@ use App\Models\MetalRate;
 use App\Models\RolePermission;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -183,7 +184,7 @@ class RateApprovalTest extends TestCase
         $request = ApprovalRequest::create([
             'branch_id' => $requester->branch_id,
             'type' => 'rate_change',
-            'subject_type' => MetalRate::class,
+            'subject_type' => Relation::getMorphAlias(MetalRate::class),
             'subject_id' => $subject->id,
             'requested_by' => $requester->id,
             'reason' => 'Rate update request',

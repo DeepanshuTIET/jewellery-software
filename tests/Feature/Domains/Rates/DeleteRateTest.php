@@ -7,6 +7,7 @@ use App\Models\ApprovalRequest;
 use App\Models\Branch;
 use App\Models\MetalRate;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -89,7 +90,7 @@ class DeleteRateTest extends TestCase
         $pending = $this->rate('Gold', '24K', MetalRate::latestRate('Gold', '24K') + 10, status: 'pending');
         $request = ApprovalRequest::create([
             'type' => 'rate_change',
-            'subject_type' => MetalRate::class,
+            'subject_type' => Relation::getMorphAlias(MetalRate::class),
             'subject_id' => $pending->id,
             'requested_by' => $this->admin->id,
             'reason' => 'Rate update request',

@@ -27,7 +27,7 @@ class DeleteSalesReturn
                 DeleteGuard::refuse("Can't delete {$salesReturn->return_no}: it's ".str_replace('_', ' ', $salesReturn->status).' and its pieces are back in stock. Only pending or rejected returns can be deleted.');
             }
 
-            ApprovalRequest::where('subject_type', SalesReturn::class)
+            ApprovalRequest::whereMorphedTo('subject', SalesReturn::class)
                 ->where('subject_id', $salesReturn->id)
                 ->where('status', 'pending')
                 ->update([

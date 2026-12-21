@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\CurrencyFormatter;
 use App\Services\JewelleryPriceCalculator;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -64,7 +65,7 @@ class RegisterOldGoldPurchase
                 ApprovalRequest::create([
                     'branch_id' => $record->branch_id,
                     'type' => 'old_gold_purchase',
-                    'subject_type' => OldGoldPurchase::class,
+                    'subject_type' => Relation::getMorphAlias(OldGoldPurchase::class),
                     'subject_id' => $record->id,
                     'requested_by' => $user->id,
                     'status' => 'pending',

@@ -81,7 +81,7 @@ class DeleteBranch
         }
 
         ApprovalRequest::query()
-            ->where('subject_type', MetalRate::class)
+            ->whereMorphedTo('subject', MetalRate::class)
             ->whereIn('subject_id', $rateIds)
             ->where('status', 'pending')
             ->update([

@@ -35,7 +35,7 @@ class CustomOrderTest extends TestCase
         $this->assertSame('in_production', $order->status);
         $this->assertSame(20000.0, (float) $order->advance_paid);
         $this->assertStringStartsWith('ORD-', $order->order_no);
-        $this->assertTrue(ActivityLog::where('subject_type', CustomOrder::class)->where('subject_id', $order->id)->where('action', 'create')->exists());
+        $this->assertTrue(ActivityLog::whereMorphedTo('subject', CustomOrder::class)->where('subject_id', $order->id)->where('action', 'create')->exists());
     }
 
     public function test_a_blank_advance_is_stored_as_zero(): void
@@ -77,7 +77,7 @@ class CustomOrderTest extends TestCase
         $this->assertSame('delivered', $order->fresh()->status);
         $this->assertSame(
             [['from' => 'in_production', 'to' => 'ready'], ['from' => 'ready', 'to' => 'delivered']],
-            ActivityLog::where('subject_type', CustomOrder::class)->where('subject_id', $order->id)->where('action', 'status')->orderBy('id')->pluck('properties')->all(),
+            ActivityLog::whereMorphedTo('subject', CustomOrder::class)->where('subject_id', $order->id)->where('action', 'status')->orderBy('id')->pluck('properties')->all(),
         );
     }
 

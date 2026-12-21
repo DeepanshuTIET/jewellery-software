@@ -32,7 +32,7 @@ class ManufacturingOrderTest extends TestCase
         $this->assertSame('in_progress', $order->status);
         $this->assertSame(0.0, (float) $order->labour_charge);
         $this->assertStringStartsWith('MFG-', $order->job_no);
-        $this->assertTrue(ActivityLog::where('subject_type', ManufacturingOrder::class)->where('subject_id', $order->id)->where('action', 'create')->exists());
+        $this->assertTrue(ActivityLog::whereMorphedTo('subject', ManufacturingOrder::class)->where('subject_id', $order->id)->where('action', 'create')->exists());
     }
 
     public function test_job_can_only_be_assigned_to_an_active_artisan(): void
@@ -85,7 +85,7 @@ class ManufacturingOrderTest extends TestCase
         $this->post(route('workshop.mfg.stage', $order), ['stage' => 'polishing'])->assertSessionHasNoErrors();
 
         $this->assertSame('polishing', $order->fresh()->stage);
-        $log = ActivityLog::where('subject_type', ManufacturingOrder::class)->where('subject_id', $order->id)->where('action', 'stage')->firstOrFail();
+        $log = ActivityLog::whereMorphedTo('subject', ManufacturingOrder::class)->where('subject_id', $order->id)->where('action', 'stage')->firstOrFail();
         $this->assertSame(['from' => 'metal_issued', 'to' => 'polishing', 'actual_weight' => null, 'metal_loss' => null], $log->properties);
     }
 

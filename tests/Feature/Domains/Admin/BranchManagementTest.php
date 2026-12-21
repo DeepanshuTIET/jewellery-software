@@ -9,6 +9,7 @@ use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\MetalRate;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -84,7 +85,7 @@ class BranchManagementTest extends TestCase
         $approval = ApprovalRequest::create([
             'branch_id' => $branch->id,
             'type' => 'rate_change',
-            'subject_type' => MetalRate::class,
+            'subject_type' => Relation::getMorphAlias(MetalRate::class),
             'subject_id' => $pendingRate->id,
             'requested_by' => auth()->id(),
         ]);

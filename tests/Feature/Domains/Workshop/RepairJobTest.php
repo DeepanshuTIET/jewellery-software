@@ -32,7 +32,7 @@ class RepairJobTest extends TestCase
         $this->assertSame('received', $job->status);
         $this->assertSame(0.0, (float) $job->paid_amount);
         $this->assertStringStartsWith('REP-', $job->job_no);
-        $this->assertTrue(ActivityLog::where('subject_type', RepairJob::class)->where('subject_id', $job->id)->where('action', 'create')->exists());
+        $this->assertTrue(ActivityLog::whereMorphedTo('subject', RepairJob::class)->where('subject_id', $job->id)->where('action', 'create')->exists());
     }
 
     public function test_registering_validates_artisan_and_charges(): void
@@ -57,7 +57,7 @@ class RepairJobTest extends TestCase
         $this->assertSame('in_progress', $job->status);
         $this->assertSame(
             [300, 200.5],
-            ActivityLog::where('subject_type', RepairJob::class)->where('subject_id', $job->id)->where('action', 'payment')->orderBy('id')->get()->map(fn (ActivityLog $log) => $log->properties['received'])->all(),
+            ActivityLog::whereMorphedTo('subject', RepairJob::class)->where('subject_id', $job->id)->where('action', 'payment')->orderBy('id')->get()->map(fn (ActivityLog $log) => $log->properties['received'])->all(),
         );
     }
 
@@ -79,7 +79,7 @@ class RepairJobTest extends TestCase
         $this->post(route('workshop.repair.status', $job), ['status' => 'received', 'paid_amount' => '250'])->assertSessionHasErrors('paid_amount');
 
         $this->assertSame(850.0, (float) $job->fresh()->paid_amount);
-        $this->assertSame(1, ActivityLog::where('subject_type', RepairJob::class)->where('subject_id', $job->id)->where('action', 'payment')->count());
+        $this->assertSame(1, ActivityLog::whereMorphedTo('subject', RepairJob::class)->where('subject_id', $job->id)->where('action', 'payment')->count());
     }
 
     public function test_negative_amounts_are_refused(): void

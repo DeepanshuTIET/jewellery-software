@@ -114,7 +114,7 @@ class ApprovalFlowTest extends TestCase
 
     private function requestFor(SalesReturn|OldGoldPurchase|MetalRate $subject): ApprovalRequest
     {
-        return ApprovalRequest::where('subject_type', $subject::class)->where('subject_id', $subject->id)->where('status', 'pending')->firstOrFail();
+        return ApprovalRequest::whereMorphedTo('subject', $subject::class)->where('subject_id', $subject->id)->where('status', 'pending')->firstOrFail();
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\LoyaltyTransaction;
 use App\Models\SalesReturn;
 use App\Models\StockMovement;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +43,7 @@ class SalesReturnTest extends TestCase
         $this->assertSame('returned', $this->invoice->fresh()->status);
         $this->assertSame('available', $this->piece->fresh()->status);
         $this->assertSame(1, StockMovement::where('inventory_item_id', $this->piece->id)->where('type', 'return_in')->count());
-        $this->assertFalse(ApprovalRequest::where('subject_type', SalesReturn::class)->exists());
+        $this->assertFalse(ApprovalRequest::whereMorphedTo('subject', SalesReturn::class)->exists());
     }
 
     public function test_cashier_return_waits_for_approval(): void
@@ -57,7 +58,7 @@ class SalesReturnTest extends TestCase
         $this->assertSame('sold', $this->piece->fresh()->status);
         $this->assertNotSame('returned', $this->invoice->fresh()->status);
         $this->assertDatabaseHas('approval_requests', [
-            'subject_type' => SalesReturn::class,
+            'subject_type' => Relation::getMorphAlias(SalesReturn::class),
             'subject_id' => $return->id,
             'requested_by' => $cashier->id,
             'status' => 'pending',
@@ -214,7 +215,7 @@ class SalesReturnTest extends TestCase
         $this->actingAs($this->user())->delete(route('pos.returns.destroy', $return))->assertSessionHasNoErrors();
 
         $this->assertModelMissing($return);
-        $this->assertDatabaseHas('approval_requests', ['subject_type' => SalesReturn::class, 'subject_id' => $return->id, 'status' => 'rejected']);
+        $this->assertDatabaseHas('approval_requests', ['subject_type' => Relation::getMorphAlias(SalesReturn::class), 'subject_id' => $return->id, 'status' => 'rejected']);
     }
 
     public function test_approved_return_cannot_be_deleted(): void

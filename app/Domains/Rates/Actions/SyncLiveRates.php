@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\JewelleryPriceCalculator;
 use App\Services\LiveMetalRateService;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -165,7 +166,7 @@ class SyncLiveRates
         ApprovalRequest::create([
             'branch_id' => $branchId ?? User::whereKey($requesterId)->value('branch_id'),
             'type' => 'rate_change',
-            'subject_type' => MetalRate::class,
+            'subject_type' => Relation::getMorphAlias(MetalRate::class),
             'subject_id' => $subject->id,
             'requested_by' => $requesterId,
             'reason' => "Live rate sync for {$cityName} moved more than ".(int) (self::MAX_AUTO_PUBLISH_MOVE * 100)."% from the approved rate: {$moves}",

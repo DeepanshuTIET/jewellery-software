@@ -15,7 +15,7 @@ class AuditService
             'branch_id' => Auth::user()?->branch_id,
             'module' => $module,
             'action' => $action,
-            'subject_type' => $subject ? get_class($subject) : null,
+            'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->id,
             'description' => $description,
             'properties' => $properties ?: null,
@@ -23,4 +23,3 @@ class AuditService
         ]);
     }
 }
-
