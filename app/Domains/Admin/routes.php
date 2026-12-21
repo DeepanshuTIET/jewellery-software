@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/staff', [StaffController::class, 'index'])->name('admin.staff')->middleware("can:module,'staff'");
 Route::post('/staff', [StaffController::class, 'store'])->name('admin.staff.store')->middleware("can:module,'staff'");
 Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->name('admin.staff.destroy')->middleware("can:manage,'staff'");
+Route::patch('/staff/{user}/active', [StaffController::class, 'setActive'])->name('admin.staff.active')->middleware("can:manage,'staff'");
 Route::post('/staff/attendance', [StaffController::class, 'markAttendance'])->name('admin.attendance')->middleware("can:module,'staff'");
 Route::get('/branches', [BranchController::class, 'index'])->name('admin.branches')->middleware("can:module,'admin'");
 Route::post('/branches', [BranchController::class, 'store'])->name('admin.branches.store')->middleware("can:module,'admin'");

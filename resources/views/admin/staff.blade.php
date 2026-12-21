@@ -37,7 +37,7 @@
             <h2 class="text-sm font-semibold text-slate-800 mb-3">Mark Today's Attendance</h2>
             <form action="{{ route('admin.attendance') }}" method="POST" class="space-y-2.5 text-xs">
                 @csrf
-                <x-select id="attendance-user" label="Employee" name="user_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->role }})</option>@endforeach</x-select>
+                <x-select id="attendance-user" label="Employee" name="user_id" class="border border-slate-300 rounded-lg px-3 py-2">@foreach($users->where('is_active', true) as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->role }})</option>@endforeach</x-select>
                 <div class="grid grid-cols-2 gap-2">
                     <x-select id="attendance-shift" label="Shift" name="shift" class="border border-slate-300 rounded-lg px-2 py-2"><option value="general">General Shift</option><option value="morning">Morning</option><option value="evening">Evening</option></x-select>
                     <x-select id="attendance-status" label="Status" name="status" class="border border-slate-300 rounded-lg px-2 py-2"><option value="present">Present</option><option value="half_day">Half Day</option><option value="absent">Absent</option></x-select>
@@ -58,7 +58,7 @@
                     @forelse($users as $u)
                         <tr>
                             <td class="px-3 py-2"><div class="font-semibold">{{ $u->name }}</div><div class="text-slate-400">{{ $u->employee_code }} · {{ $u->email }}</div></td>
-                            <td class="px-3 py-2 capitalize">{{ $u->role }} · {{ $u->branch->code ?? 'HQ' }}</td>
+                            <td class="px-3 py-2 capitalize">{{ $u->role }} · {{ $u->branch->code ?? 'HQ' }}@unless($u->is_active) <x-status-badge status="inactive" />@endunless</td>
                             <td class="px-3 py-2 text-right">@inr($u->salary, 0)</td>
                             <td class="px-3 py-2 text-right">{{ $u->commission_rate }}%</td>
                             <td class="px-3 py-2 text-right font-semibold">@inr($u->monthly_target, 0)</td>
@@ -67,6 +67,13 @@
                                     <span class="text-slate-400">Current</span>
                                 @else
                                     @can('manage', 'staff')
+                                    <form action="{{ route('admin.staff.active', $u) }}" method="POST" class="inline" @if($u->is_active) data-confirm="Deactivate {{ $u->name }}? They will be signed out and can't sign in until reactivated." @endif>
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="active" value="{{ $u->is_active ? 0 : 1 }}">
+                                        <button type="submit" class="text-slate-600 hover:underline">{{ $u->is_active ? 'Deactivate' : 'Reactivate' }}</button>
+                                    </form>
+                                    <span class="text-slate-300" aria-hidden="true">·</span>
                                     <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" data-confirm="Delete employee {{ $u->name }}?">
                                         @csrf
                                         @method('DELETE')

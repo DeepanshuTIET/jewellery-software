@@ -5,6 +5,7 @@ namespace App\Domains\Admin\Http\Controllers;
 use App\Domains\Admin\Actions\DeleteStaff;
 use App\Domains\Admin\Actions\MarkAttendance;
 use App\Domains\Admin\Actions\RegisterStaff;
+use App\Domains\Admin\Actions\SetStaffActive;
 use App\Domains\Admin\Http\Requests\MarkAttendanceRequest;
 use App\Domains\Admin\Http\Requests\StoreStaffRequest;
 use App\Http\Controllers\Controller;
@@ -42,6 +43,14 @@ class StaffController extends Controller
         $name = $deleteStaff->handle($user, $request->user());
 
         return back()->with('success', "Employee {$name} deleted successfully.");
+    }
+
+    public function setActive(Request $request, User $user, SetStaffActive $setStaffActive): RedirectResponse
+    {
+        $active = $request->validate(['active' => ['required', 'boolean']])['active'];
+        $employee = $setStaffActive->handle($user, (bool) $active, $request->user());
+
+        return back()->with('success', $employee->is_active ? "{$employee->name} can sign in again." : "{$employee->name} is deactivated and can no longer sign in.");
     }
 
     public function markAttendance(MarkAttendanceRequest $request, MarkAttendance $markAttendance): RedirectResponse

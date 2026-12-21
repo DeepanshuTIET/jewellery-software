@@ -3,7 +3,6 @@
 namespace App\Domains\Admin\Actions;
 
 use App\Domains\Admin\Support\StaffRoles;
-use App\Domains\Shared\Authorization\Permissions;
 use App\Domains\Shared\Support\DeleteGuard;
 use App\Models\ApprovalRequest;
 use App\Models\Attendance;
@@ -19,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Deletes an employee account. Refuses to delete yourself, the last active admin, or an employee whose
  * salary, attendance, leave, approval or stock records would be erased with them (those foreign keys cascade).
+ * Such an employee is deactivated instead (SetStaffActive).
  */
 class DeleteStaff
 {
@@ -27,30 +27,10 @@ class DeleteStaff
      */
     public function handle(User $employee, User $deletedBy): string
     {
-        if ($employee->is($deletedBy)) {
-            DeleteGuard::refuse("You can't delete your own account while you are signed in with it.");
-        }
-
         return DB::transaction(function () use ($employee, $deletedBy): string {
             $employee = User::query()->lockForUpdate()->findOrFail($employee->id);
-            $fullAccessRoles = StaffRoles::fullAccess();
 
-            if (in_array($employee->role, $fullAccessRoles, true)) {
-                if (! $deletedBy->canUseModule(Permissions::ADMIN_ONLY)) {
-                    DeleteGuard::refuse("Only an admin can delete {$employee->name}, because the account has full access.");
-                }
-
-                $otherActiveAdmins = User::query()
-                    ->whereIn('role', $fullAccessRoles)
-                    ->where('is_active', true)
-                    ->whereKeyNot($employee->id)
-                    ->lockForUpdate()
-                    ->count();
-
-                if ($employee->is_active && $otherActiveAdmins === 0) {
-                    DeleteGuard::refuse("Can't delete {$employee->name}: they are the last active admin. Register another admin first.");
-                }
-            }
+            StaffRoles::ensureMayRemoveAccess($employee, $deletedBy, 'delete');
 
             $this->ensureNoHistory($employee);
 
@@ -90,7 +70,7 @@ class DeleteStaff
                 ? $inUse[0]
                 : implode(', ', array_slice($inUse, 0, -1)).' and '.end($inUse);
 
-            DeleteGuard::refuse("Can't delete {$employee->name}: they still have {$listing}.");
+            DeleteGuard::refuse("Can't delete {$employee->name}: they still have {$listing}. Deactivate the account instead.");
         }
     }
 }

@@ -168,7 +168,7 @@ class StaffManagementTest extends TestCase
         ]);
 
         $this->delete(route('admin.staff.destroy', $employee))
-            ->assertSessionHasErrors(['delete' => "Can't delete {$employee->name}: they still have 1 salary payment(s)."]);
+            ->assertSessionHasErrors(['delete' => "Can't delete {$employee->name}: they still have 1 salary payment(s). Deactivate the account instead."]);
 
         $this->assertModelExists($employee);
         $this->assertSame(1, SalaryPayment::where('user_id', $employee->id)->count());
@@ -187,10 +187,65 @@ class StaffManagementTest extends TestCase
         ]);
 
         $this->delete(route('admin.staff.destroy', $employee))
-            ->assertSessionHasErrors(['delete' => "Can't delete {$employee->name}: they still have 1 attendance record(s) and 1 leave request(s)."]);
+            ->assertSessionHasErrors(['delete' => "Can't delete {$employee->name}: they still have 1 attendance record(s) and 1 leave request(s). Deactivate the account instead."]);
 
         $this->assertModelExists($employee);
         $this->assertSame(1, Attendance::where('user_id', $employee->id)->count());
+    }
+
+    public function test_an_employee_with_history_can_be_deactivated_which_ends_their_session_and_blocks_login(): void
+    {
+        $employee = $this->freshEmployee();
+        Attendance::create(['user_id' => $employee->id, 'branch_id' => $employee->branch_id, 'date' => today(), 'status' => 'present']);
+
+        $this->patch(route('admin.staff.active', $employee), ['active' => '0'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($employee->fresh()->is_active);
+        $this->assertSame(1, Attendance::where('user_id', $employee->id)->count());
+        $this->assertDatabaseHas('activity_logs', ['module' => 'Staff', 'action' => 'deactivate']);
+
+        $this->actingAs($employee->fresh())->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->post(route('login.post'), ['email' => $employee->email, 'password' => 'secret-pass'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_a_deactivated_employee_can_be_reactivated(): void
+    {
+        $employee = $this->freshEmployee(['is_active' => false]);
+
+        $this->patch(route('admin.staff.active', $employee), ['active' => '1'])->assertSessionHasNoErrors();
+
+        $this->assertTrue($employee->fresh()->is_active);
+        $this->assertDatabaseHas('activity_logs', ['module' => 'Staff', 'action' => 'reactivate']);
+    }
+
+    public function test_deactivation_refuses_yourself_and_the_last_active_admin(): void
+    {
+        $this->patch(route('admin.staff.active', $this->admin), ['active' => '0'])
+            ->assertSessionHasErrors(['delete' => "You can't deactivate your own account while you are signed in with it."]);
+
+        $this->actingAs(User::where('email', 'manager@jewelerp.in')->firstOrFail())
+            ->patch(route('admin.staff.active', $this->admin), ['active' => '0'])
+            ->assertSessionHasErrors(['delete' => "Can't deactivate {$this->admin->name}: they are the last active admin. Register another admin first."]);
+
+        $this->assertTrue($this->admin->fresh()->is_active);
+    }
+
+    public function test_only_an_admin_can_reactivate_a_full_access_account_when_roles_are_enforced(): void
+    {
+        Setting::set(Permissions::SETTING_KEY, '1');
+        $formerAdmin = $this->freshEmployee(['role' => 'admin', 'is_active' => false]);
+
+        $this->actingAs(User::where('email', 'manager@jewelerp.in')->firstOrFail())
+            ->patch(route('admin.staff.active', $formerAdmin), ['active' => '1'])
+            ->assertSessionHasErrors('delete');
+
+        $this->assertFalse($formerAdmin->fresh()->is_active);
     }
 
     public function test_staff_delete_button_is_hidden_from_roles_that_cannot_manage_staff(): void
@@ -207,7 +262,8 @@ class StaffManagementTest extends TestCase
         $this->actingAs(User::where('email', 'cashier@jewelerp.in')->firstOrFail())
             ->get(route('admin.staff'))
             ->assertOk()
-            ->assertDontSee(route('admin.staff.destroy', $employee));
+            ->assertDontSee(route('admin.staff.destroy', $employee))
+            ->assertDontSee(route('admin.staff.active', $employee));
     }
 
     public function test_marks_attendance_at_the_employee_branch_and_audits_it(): void
